@@ -1,0 +1,1 @@
+# Drop custom .glb 3D models here (e.g. centerpiece.glb) and set WALLPAPER_CONFIG.mode = 'glb' in src/config/wallpaper.ts
