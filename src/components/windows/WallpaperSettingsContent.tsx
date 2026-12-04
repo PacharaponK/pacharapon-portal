@@ -1,0 +1,138 @@
+import {
+  WALLPAPER_CONFIG,
+  WALLPAPER_PRESETS,
+  type WallpaperPresetId,
+} from '../../config/wallpaper';
+import type { UserPreferences } from '../../state/preferences';
+
+interface WallpaperSettingsContentProps {
+  prefs: UserPreferences;
+  webglAvailable: boolean;
+  onUpdatePrefs: (patch: Partial<UserPreferences>) => void;
+}
+
+export function WallpaperSettingsContent({
+  prefs,
+  webglAvailable,
+  onUpdatePrefs,
+}: WallpaperSettingsContentProps) {
+  const presets = Object.values(WALLPAPER_PRESETS);
+
+  return (
+    <div className="space-y-5 p-5">
+      {!webglAvailable && (
+        <div
+          role="status"
+          className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200"
+        >
+          WebGL is unavailable on this browser/device. Showing the CSS backdrop fallback.
+        </div>
+      )}
+
+      <div>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-white/55">
+          3D Wallpaper Presets
+        </h3>
+        <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
+          {presets.map((preset) => {
+            const active = prefs.preset === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => onUpdatePrefs({ preset: preset.id as WallpaperPresetId })}
+                className={`group flex flex-col items-start gap-2 rounded-2xl border p-3 text-left transition ${
+                  active
+                    ? 'border-sky-400 bg-sky-400/15 shadow-sm'
+                    : 'border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]'
+                }`}
+              >
+                <div
+                  className="h-10 w-full rounded-xl border border-white/15"
+                  style={{
+                    background: `linear-gradient(135deg, ${preset.swatchColors[0]}, ${preset.swatchColors[1]})`,
+                  }}
+                />
+                <div>
+                  <div className="text-xs font-semibold text-white">{preset.label}</div>
+                  <div className="mt-0.5 text-[11px] leading-snug text-white/60">
+                    {preset.subtitle}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-2.5 rounded-2xl border border-white/10 bg-black/25 p-3.5">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="text-sm font-medium text-white">Mouse Follow</div>
+            <div className="text-xs text-white/55">
+              Subtle 3D rotation tracking pointer movement
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={prefs.mouseFollow}
+            aria-label="Mouse Follow"
+            onClick={() => onUpdatePrefs({ mouseFollow: !prefs.mouseFollow })}
+            className={`relative h-6 w-11 rounded-full transition ${
+              prefs.mouseFollow ? 'bg-sky-500' : 'bg-white/20'
+            }`}
+          >
+            <span
+              className={`block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                prefs.mouseFollow ? 'translate-x-5.5' : 'translate-x-0.5'
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="h-px bg-white/10" />
+
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="text-sm font-medium text-white">Idle Float</div>
+            <div className="text-xs text-white/55">
+              Gentle ambient floating motion for the 3D centerpiece
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={prefs.idleFloat}
+            aria-label="Idle Float"
+            onClick={() => onUpdatePrefs({ idleFloat: !prefs.idleFloat })}
+            className={`relative h-6 w-11 rounded-full transition ${
+              prefs.idleFloat ? 'bg-sky-500' : 'bg-white/20'
+            }`}
+          >
+            <span
+              className={`block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                prefs.idleFloat ? 'translate-x-5.5' : 'translate-x-0.5'
+              }`}
+            />
+          </button>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-xs text-white/70">
+        <div className="flex items-center justify-between">
+          <span className="font-medium text-white">Active 3D Source</span>
+          <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] text-sky-300">
+            {WALLPAPER_CONFIG.mode === 'glb' ? 'Custom GLB' : 'Procedural'}
+          </span>
+        </div>
+        <p className="mt-2 leading-relaxed text-white/60">
+          To swap in your own 3D model, drop a <code className="text-white/90">.glb</code> file
+          into <code className="text-white/90">public/models/</code> and set{' '}
+          <code className="text-white/90">mode: &apos;glb&apos;</code> in{' '}
+          <code className="text-white/90">src/config/wallpaper.ts</code>.
+        </p>
+      </div>
+    </div>
+  );
+}
