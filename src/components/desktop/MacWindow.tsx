@@ -97,6 +97,12 @@ export function MacWindow({
         onPointerCancel={handleTitlePointerUp}
         className="flex h-10 cursor-grab items-center justify-between border-b border-white/15 bg-white/[0.06] px-3.5 select-none active:cursor-grabbing"
       >
+        <div className="w-12" aria-hidden="true" />
+
+        <span className="truncate px-3 text-xs font-medium text-white/80">
+          {windowRecord.title}
+        </span>
+
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -117,12 +123,6 @@ export function MacWindow({
             className="h-3 w-3 rounded-full bg-[#28C840] ring-1 ring-black/20 transition hover:brightness-110"
           />
         </div>
-
-        <span className="truncate px-3 text-xs font-medium text-white/80">
-          {windowRecord.title}
-        </span>
-
-        <div className="w-12" aria-hidden="true" />
       </div>
 
       <div className="max-h-[calc(100dvh-180px)] overflow-y-auto mac-scrollbar">
