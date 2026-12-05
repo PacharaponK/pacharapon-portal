@@ -106,12 +106,6 @@ export function MacWindow({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label="Close window"
-            onClick={onClose}
-            className="h-3 w-3 rounded-full bg-[#FF5F57] ring-1 ring-black/20 transition hover:brightness-110"
-          />
-          <button
-            type="button"
             aria-label="Minimize window"
             onClick={onMinimize}
             className="h-3 w-3 rounded-full bg-[#FEBC2E] ring-1 ring-black/20 transition hover:brightness-110"
@@ -121,6 +115,12 @@ export function MacWindow({
             aria-label="Expand window"
             onClick={onToggleExpand}
             className="h-3 w-3 rounded-full bg-[#28C840] ring-1 ring-black/20 transition hover:brightness-110"
+          />
+          <button
+            type="button"
+            aria-label="Close window"
+            onClick={onClose}
+            className="h-3 w-3 rounded-full bg-[#FF5F57] ring-1 ring-black/20 transition hover:brightness-110"
           />
         </div>
       </div>
