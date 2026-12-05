@@ -31,7 +31,7 @@
     <style>
       html,
       body {
-        background: #000;
+        background: #3f6fa3;
         margin: 0;
       }
       .mac-boot {
@@ -41,7 +41,17 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: #000;
+        background: linear-gradient(
+          180deg,
+          #3f6fa3 0%,
+          #6584b4 30%,
+          #9a9fc1 54%,
+          #c6b0ba 72%,
+          #e7bfab 88%,
+          #f7d8b0 100%
+        );
+        color: #fffaf2;
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
         user-select: none;
         -webkit-user-select: none;
       }
@@ -49,26 +59,53 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: clamp(52px, 9vh, 88px);
-        transform: translateY(4vh);
+        transform: translateY(-2vh);
+      }
+      .mac-boot__emblem {
+        position: relative;
+        width: clamp(190px, 30vmin, 260px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        /* Flat setting sun with crisp halo rings, same language as the wallpaper */
+        background: radial-gradient(
+          circle closest-side,
+          #fff1cf 0 30%,
+          rgba(255, 232, 189, 0.3) 30% 46%,
+          rgba(255, 232, 189, 0.16) 46% 68%,
+          rgba(255, 232, 189, 0.07) 68% 99.5%,
+          transparent 100%
+        );
       }
       .mac-boot__logo {
-        display: block;
-        width: clamp(64px, 9vmin, 92px);
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 62%;
         height: auto;
+        margin: -24% 0 0 -31%;
+        animation: mac-boot-bob 3.2s ease-in-out infinite alternate;
+      }
+      .mac-boot__title {
+        margin-top: 6px;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-shadow: 0 1px 8px rgba(90, 70, 110, 0.25);
       }
       .mac-boot__track {
-        width: clamp(150px, 15vw, 220px);
-        height: 5px;
+        margin-top: 20px;
+        width: clamp(160px, 16vw, 220px);
+        height: 6px;
         overflow: hidden;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.22);
+        background: rgba(255, 250, 242, 0.3);
+        box-shadow: 0 1px 6px rgba(90, 70, 110, 0.15);
       }
       .mac-boot__fill {
         width: 0;
         height: 100%;
         border-radius: inherit;
-        background: #fff;
+        background: #fffaf2;
       }
       #boot-static .mac-boot__fill {
         animation: mac-boot-static-fill 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s forwards;
@@ -78,16 +115,43 @@
           width: 12%;
         }
       }
+      @keyframes mac-boot-bob {
+        from {
+          transform: translateY(3%);
+        }
+        to {
+          transform: translateY(-3%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mac-boot__logo {
+          animation: none;
+        }
+      }
     </style>
   </head>
   <body class="bg-[#060914] text-white antialiased selection:bg-sky-400/30 selection:text-white">
     <div id="boot-static" class="mac-boot" aria-hidden="true">
       <div class="mac-boot__stack">
-        <svg class="mac-boot__logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <polygon points="32,5 55,18.5 32,32 9,18.5" fill="#fff" />
-          <polygon points="9,18.5 32,32 32,59 9,45.5" fill="#fff" fill-opacity="0.72" />
-          <polygon points="32,32 55,18.5 55,45.5 32,59" fill="#fff" fill-opacity="0.44" />
-        </svg>
+        <div class="mac-boot__emblem">
+          <svg class="mac-boot__logo" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="60,62 65,62 71,33 67,32" fill="#7b4a2b" />
+            <polygon points="68,30 40,37 53,43" fill="#6fb34f" />
+            <polygon points="68,30 45,21 56,32" fill="#5fa346" />
+            <polygon points="68,30 74,9 77,26" fill="#7cc05a" />
+            <polygon points="68,30 95,23 85,34" fill="#5a9d43" />
+            <polygon points="68,30 97,43 82,40" fill="#4c8a3a" />
+            <polygon points="14,66 58,54 62,78" fill="#9fcf6c" />
+            <polygon points="58,54 106,64 62,78" fill="#86ba58" />
+            <polygon points="14,66 62,78 62,83 16,71" fill="#6f9f47" />
+            <polygon points="62,78 106,64 104,70 62,83" fill="#5e8e3d" />
+            <polygon points="16,71 62,83 40,97" fill="#e08a52" />
+            <polygon points="62,83 104,70 85,95" fill="#b8663a" />
+            <polygon points="40,97 62,83 85,95" fill="#cc7646" />
+            <polygon points="40,97 85,95 62,115" fill="#9a4f2c" />
+          </svg>
+        </div>
+        <div class="mac-boot__title">pacharapon.dev</div>
         <div class="mac-boot__track"><div class="mac-boot__fill"></div></div>
       </div>
     </div>

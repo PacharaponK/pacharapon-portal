@@ -1,19 +1,36 @@
 import { useLayoutEffect } from 'react';
 import type { BootPhase } from '../../hooks/useBootSequence';
 
-/** Monochrome portal mark – keep in sync with the static copy in index.html. */
+/**
+ * Low-poly floating island with a palm – matches the faceted pirate-cove
+ * wallpaper. Keep in sync with the static copy in index.html.
+ */
 export function BootLogo({ className }: { className?: string }) {
   return (
     <svg
       className={className}
-      viewBox="0 0 64 64"
+      viewBox="0 0 120 120"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <polygon points="32,5 55,18.5 32,32 9,18.5" fill="#fff" />
-      <polygon points="9,18.5 32,32 32,59 9,45.5" fill="#fff" fillOpacity="0.72" />
-      <polygon points="32,32 55,18.5 55,45.5 32,59" fill="#fff" fillOpacity="0.44" />
+      {/* Palm trunk & fronds */}
+      <polygon points="60,62 65,62 71,33 67,32" fill="#7b4a2b" />
+      <polygon points="68,30 40,37 53,43" fill="#6fb34f" />
+      <polygon points="68,30 45,21 56,32" fill="#5fa346" />
+      <polygon points="68,30 74,9 77,26" fill="#7cc05a" />
+      <polygon points="68,30 95,23 85,34" fill="#5a9d43" />
+      <polygon points="68,30 97,43 82,40" fill="#4c8a3a" />
+      {/* Grass top */}
+      <polygon points="14,66 58,54 62,78" fill="#9fcf6c" />
+      <polygon points="58,54 106,64 62,78" fill="#86ba58" />
+      <polygon points="14,66 62,78 62,83 16,71" fill="#6f9f47" />
+      <polygon points="62,78 106,64 104,70 62,83" fill="#5e8e3d" />
+      {/* Rock underside */}
+      <polygon points="16,71 62,83 40,97" fill="#e08a52" />
+      <polygon points="62,83 104,70 85,95" fill="#b8663a" />
+      <polygon points="40,97 62,83 85,95" fill="#cc7646" />
+      <polygon points="40,97 85,95 62,115" fill="#9a4f2c" />
     </svg>
   );
 }
@@ -44,7 +61,10 @@ export function BootScreen({ phase, progress }: BootScreenProps) {
       aria-busy={phase === 'booting'}
     >
       <div className="mac-boot__stack">
-        <BootLogo className="mac-boot__logo" />
+        <div className="mac-boot__emblem">
+          <BootLogo className="mac-boot__logo" />
+        </div>
+        <div className="mac-boot__title">pacharapon.dev</div>
         <div className="mac-boot__track">
           <div className="mac-boot__fill" style={{ width: `${clamped}%` }} />
         </div>
