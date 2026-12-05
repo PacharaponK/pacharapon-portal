@@ -63,8 +63,8 @@ describe('wallpaper config', () => {
     expect(getWallpaperModel('celestial-anime-girl').path).toBe(
       '/models/celestial-anime-girl.glb',
     );
-    expect(WALLPAPER_CONFIG.defaultPreset).toBe('midnight-glass');
-    expect(WALLPAPER_CONFIG.mouseParallax.enabled).toBe(true);
+    expect(WALLPAPER_CONFIG.defaultPreset).toBe('pirate-cove');
+    expect(WALLPAPER_CONFIG.mouseParallax.enabled).toBe(false);
     expect(WALLPAPER_CONFIG.mouseParallax.maxYawDeg).toBe(14);
     expect(WALLPAPER_CONFIG.mouseParallax.maxPitchDeg).toBe(9);
     expect(WALLPAPER_CONFIG.cameraZoom.enabled).toBe(true);
@@ -76,11 +76,12 @@ describe('wallpaper config', () => {
     );
   });
 
-  it('defines all three wallpaper presets', () => {
+  it('defines all four wallpaper presets', () => {
     expect(Object.keys(WALLPAPER_PRESETS).sort()).toEqual([
       'aurora-prism',
       'midnight-glass',
       'obsidian-rings',
+      'pirate-cove',
     ]);
   });
 

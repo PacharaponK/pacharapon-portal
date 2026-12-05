@@ -9,14 +9,14 @@ import {
 describe('preferences persistence', () => {
   it('respects reducedMotion flag in default preferences', () => {
     expect(getDefaultPreferences(false)).toEqual({
-      preset: 'midnight-glass',
+      preset: 'pirate-cove',
       model: 'pirate-farm',
-      mouseFollow: true,
+      mouseFollow: false,
       idleFloat: true,
     });
 
     expect(getDefaultPreferences(true)).toEqual({
-      preset: 'midnight-glass',
+      preset: 'pirate-cove',
       model: 'pirate-farm',
       mouseFollow: false,
       idleFloat: false,
@@ -53,9 +53,9 @@ describe('preferences persistence', () => {
     };
 
     expect(loadPreferences(invalidPresetStorage, false)).toEqual({
-      preset: 'midnight-glass',
+      preset: 'pirate-cove',
       model: 'pirate-farm',
-      mouseFollow: true,
+      mouseFollow: false,
       idleFloat: true,
     });
   });

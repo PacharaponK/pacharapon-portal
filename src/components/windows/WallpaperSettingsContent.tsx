@@ -75,7 +75,7 @@ export function WallpaperSettingsContent({
         <h3 className="text-xs font-semibold uppercase tracking-wider text-white/55">
           3D Wallpaper Presets
         </h3>
-        <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
+        <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
           {presets.map((preset) => {
             const active = prefs.preset === preset.id;
             return (

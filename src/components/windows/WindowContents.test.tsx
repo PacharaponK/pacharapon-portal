@@ -94,7 +94,7 @@ describe('WallpaperSettingsContent', () => {
     render(
       <WallpaperSettingsContent
         prefs={{
-          preset: 'midnight-glass',
+          preset: 'pirate-cove',
           model: 'pirate-farm',
           mouseFollow: true,
           idleFloat: true,
@@ -107,6 +107,7 @@ describe('WallpaperSettingsContent', () => {
     expect(screen.getByText('Pirate Farm')).toBeInTheDocument();
     expect(screen.getByText('Little Witch Academia')).toBeInTheDocument();
     expect(screen.getByText('Celestial Anime Girl')).toBeInTheDocument();
+    expect(screen.getByText('Pirate Cove')).toBeInTheDocument();
     expect(screen.getByText('Midnight Glass')).toBeInTheDocument();
     expect(screen.getByText('Aurora Prism')).toBeInTheDocument();
     expect(screen.getByText('Obsidian Rings')).toBeInTheDocument();

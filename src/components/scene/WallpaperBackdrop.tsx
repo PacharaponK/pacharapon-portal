@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import type { WallpaperPresetId } from '../../config/wallpaper';
+import { PirateCoveBackdrop } from './PirateCoveBackdrop';
 
 interface WallpaperBackdropProps {
   preset: WallpaperPresetId;
@@ -13,7 +14,7 @@ interface AuroraPalette {
   raysGradient: string;
 }
 
-const AURORA_PALETTES: Record<WallpaperPresetId, AuroraPalette> = {
+const AURORA_PALETTES: Record<Exclude<WallpaperPresetId, 'pirate-cove'>, AuroraPalette> = {
   'midnight-glass': {
     skyBase:
       'radial-gradient(ellipse 90% 60% at 50% 0%, rgba(16, 44, 66, 0.55), transparent 70%), linear-gradient(180deg, #020510 0%, #050b1d 48%, #091229 100%)',
@@ -82,15 +83,30 @@ export const WallpaperBackdrop = memo(function WallpaperBackdrop({
   preset,
   animate = true,
 }: WallpaperBackdropProps) {
+  const containerClass = `pointer-events-none fixed inset-0 z-0 overflow-hidden transition-all duration-700 ${
+    animate ? '' : 'aurora-paused'
+  }`;
+
+  if (preset === 'pirate-cove') {
+    return (
+      <div
+        aria-hidden="true"
+        data-preset={preset}
+        className={containerClass}
+        style={{ background: '#7d93bb' }}
+      >
+        <PirateCoveBackdrop />
+      </div>
+    );
+  }
+
   const palette = AURORA_PALETTES[preset];
 
   return (
     <div
       aria-hidden="true"
       data-preset={preset}
-      className={`pointer-events-none fixed inset-0 z-0 overflow-hidden transition-all duration-700 ${
-        animate ? '' : 'aurora-paused'
-      }`}
+      className={containerClass}
       style={{ background: palette.skyBase }}
     >
       {/* Night sky starfield */}

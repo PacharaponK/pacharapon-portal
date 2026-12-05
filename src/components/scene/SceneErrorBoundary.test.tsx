@@ -64,6 +64,9 @@ describe('WallpaperBackdrop', () => {
 
     rerender(<WallpaperBackdrop preset="obsidian-rings" />);
     expect(el).toHaveAttribute('data-preset', 'obsidian-rings');
+
+    rerender(<WallpaperBackdrop preset="pirate-cove" />);
+    expect(el).toHaveAttribute('data-preset', 'pirate-cove');
   });
 });
 

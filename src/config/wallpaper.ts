@@ -1,4 +1,8 @@
-export type WallpaperPresetId = 'midnight-glass' | 'aurora-prism' | 'obsidian-rings';
+export type WallpaperPresetId =
+  | 'pirate-cove'
+  | 'midnight-glass'
+  | 'aurora-prism'
+  | 'obsidian-rings';
 
 export type WallpaperModelId =
   | 'pirate-farm'
@@ -74,6 +78,18 @@ export interface WallpaperConfig {
 }
 
 export const WALLPAPER_PRESETS: Record<WallpaperPresetId, WallpaperPresetMeta> = {
+  'pirate-cove': {
+    id: 'pirate-cove',
+    label: 'Pirate Cove',
+    subtitle: 'Warm late-afternoon sky over a teal tropical sea',
+    backdropGradient:
+      'linear-gradient(180deg, #3f6fa3 0%, #7d93bb 34%, #c8b1b9 56%, #f6d5ad 70%, #559b9f 71%, #225f72 100%)',
+    swatchColors: ['#7D93BB', '#F6D5AD'],
+    coreColor: '#7DD3FC',
+    emissiveColor: '#0369A1',
+    ringColor: '#FEF08A',
+    accentLightColor: '#38BDF8',
+  },
   'midnight-glass': {
     id: 'midnight-glass',
     label: 'Midnight Glass',
@@ -119,11 +135,11 @@ export const WALLPAPER_MODELS: Record<WallpaperModelId, WallpaperModelMeta> = {
     subtitle: 'Floating chonky-animal pirate island diorama',
     badge: 'Diorama',
     path: '/models/pirate-farm.glb',
-    scale: 1.08,
-    position: [0, -0.02, 0],
-    rotationOffset: [0.18, -0.45, 0],
+    scale: 0.95,
+    position: [0, 0.08, 0],
+    rotationOffset: [0, 0, 0],
     cameraZoom: {
-      defaultZ: 4.4,
+      defaultZ: 2.9,
       minZ: 2.2,
       maxZ: 7.4,
       targetYRange: [0.32, 0.04],
@@ -196,7 +212,7 @@ const DEFAULT_MODEL = WALLPAPER_MODELS['pirate-farm'];
 
 export const WALLPAPER_CONFIG: WallpaperConfig = {
   mode: 'glb',
-  defaultPreset: 'midnight-glass',
+  defaultPreset: 'pirate-cove',
   defaultModel: DEFAULT_MODEL.id,
   glb: {
     path: DEFAULT_MODEL.path,
@@ -206,7 +222,8 @@ export const WALLPAPER_CONFIG: WallpaperConfig = {
     credit: DEFAULT_MODEL.credit,
   },
   mouseParallax: {
-    enabled: true,
+    /** Default for the Mouse Follow preference (users can turn it on in Wallpaper Settings). */
+    enabled: false,
     maxYawDeg: 14,
     maxPitchDeg: 9,
     damping: 4.5,

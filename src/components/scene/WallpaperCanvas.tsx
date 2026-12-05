@@ -180,6 +180,7 @@ function WallpaperCanvas({
   }
 
   const shouldAnimate = !tabHidden;
+  const isPirateCove = preset === 'pirate-cove';
 
   const centerpiece = useCustomGlb ? (
     <SceneErrorBoundary
@@ -229,8 +230,20 @@ function WallpaperCanvas({
           });
         }}
       >
-        <ambientLight intensity={0.45} />
-        <directionalLight position={[4, 6, 4]} intensity={1.4} color="#ffffff" />
+        {isPirateCove ? (
+          <>
+            {/* Warm late-afternoon key from the low sun (screen right), cool lavender fill */}
+            <hemisphereLight args={['#fde8d0', '#2f7383', 0.8]} />
+            <ambientLight intensity={0.4} color="#fff4ea" />
+            <directionalLight position={[6, 3.5, 4]} intensity={1.9} color="#ffe2b8" />
+            <directionalLight position={[-4, 3, -3]} intensity={0.45} color="#b4b9de" />
+          </>
+        ) : (
+          <>
+            <ambientLight intensity={0.45} />
+            <directionalLight position={[4, 6, 4]} intensity={1.4} color="#ffffff" />
+          </>
+        )}
 
         <Environment resolution={256}>
           <group rotation={[-Math.PI / 3, 0, 0.8]}>
@@ -239,21 +252,21 @@ function WallpaperCanvas({
               intensity={3}
               position={[0, 4, -2]}
               scale={[8, 3, 1]}
-              color="#e0f2fe"
+              color={isPirateCove ? '#fff1dd' : '#e0f2fe'}
             />
             <Lightformer
               form="circle"
               intensity={2.4}
               position={[-4, -2, 2]}
               scale={[4, 4, 1]}
-              color="#c084fc"
+              color={isPirateCove ? '#f3c9a8' : '#c084fc'}
             />
             <Lightformer
               form="ring"
               intensity={1.8}
               position={[4, 1, 2]}
               scale={[3, 3, 1]}
-              color="#38bdf8"
+              color={isPirateCove ? '#8fd3c8' : '#38bdf8'}
             />
           </group>
         </Environment>
