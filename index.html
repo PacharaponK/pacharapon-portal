@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#060914" />
-    <title>pacharapon.dev — Portal</title>
+    <title>pacharapon.dev</title>
     <meta
       name="description"
       content="Personal macOS-style 3D desktop portal for pacharapon.dev services: Portfolio, TA@CoE, and UI Snippets."
     />
-    <meta property="og:title" content="pacharapon.dev — Portal" />
+    <meta property="og:title" content="pacharapon.dev" />
     <meta
       property="og:description"
       content="Quick launcher for Pacharapon's web services with a live interactive 3D wallpaper."
@@ -22,8 +22,75 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <!--
+      macOS-style boot screen. These base styles live inline so the boot screen
+      paints on the very first frame, before any JS or Tailwind CSS has loaded.
+      React's <BootScreen> reuses the same class names and replaces #boot-static
+      on mount; phase transitions (complete → reveal) live in src/index.css.
+    -->
+    <style>
+      html,
+      body {
+        background: #000;
+        margin: 0;
+      }
+      .mac-boot {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #000;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .mac-boot__stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(52px, 9vh, 88px);
+        transform: translateY(4vh);
+      }
+      .mac-boot__logo {
+        display: block;
+        width: clamp(64px, 9vmin, 92px);
+        height: auto;
+      }
+      .mac-boot__track {
+        width: clamp(150px, 15vw, 220px);
+        height: 5px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.22);
+      }
+      .mac-boot__fill {
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: #fff;
+      }
+      #boot-static .mac-boot__fill {
+        animation: mac-boot-static-fill 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s forwards;
+      }
+      @keyframes mac-boot-static-fill {
+        to {
+          width: 12%;
+        }
+      }
+    </style>
   </head>
   <body class="bg-[#060914] text-white antialiased selection:bg-sky-400/30 selection:text-white">
+    <div id="boot-static" class="mac-boot" aria-hidden="true">
+      <div class="mac-boot__stack">
+        <svg class="mac-boot__logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="32,5 55,18.5 32,32 9,18.5" fill="#fff" />
+          <polygon points="9,18.5 32,32 32,59 9,45.5" fill="#fff" fill-opacity="0.72" />
+          <polygon points="32,32 55,18.5 55,45.5 32,59" fill="#fff" fill-opacity="0.44" />
+        </svg>
+        <div class="mac-boot__track"><div class="mac-boot__fill"></div></div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

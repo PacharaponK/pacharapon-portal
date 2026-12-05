@@ -20,7 +20,7 @@ export function MenuBar({
   const { menuBarTime } = useClock();
 
   return (
-    <header className="fixed inset-x-0 top-0 z-40 flex h-[30px] items-center justify-between border-b border-white/10 bg-slate-950/55 px-3 text-xs text-white/90 backdrop-blur-xl select-none">
+    <header className="mac-menubar fixed inset-x-0 top-0 z-40 flex h-[30px] items-center justify-between border-b border-white/10 bg-slate-950/55 px-3 text-xs text-white/90 backdrop-blur-xl select-none">
       <div className="flex items-center gap-1">
         <button
           type="button"

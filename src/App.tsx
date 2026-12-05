@@ -14,15 +14,18 @@ import {
   MobileHomeScreen,
   type MobileSheetState,
 } from './components/mobile/MobileHomeScreen';
+import { ModelCredit } from './components/scene/ModelCredit';
 import { SceneErrorBoundary } from './components/scene/SceneErrorBoundary';
 import { WallpaperBackdrop } from './components/scene/WallpaperBackdrop';
 import { SpotlightModal } from './components/spotlight/SpotlightModal';
+import { BootScreen } from './components/system/BootScreen';
 import { AboutPortalContent } from './components/windows/AboutPortalContent';
 import { AllServicesContent } from './components/windows/AllServicesContent';
 import { AppPreviewContent } from './components/windows/AppPreviewContent';
 import { WallpaperSettingsContent } from './components/windows/WallpaperSettingsContent';
 import { getAppById, PORTAL_APPS, type PortalApp } from './config/apps';
-import { WALLPAPER_CONFIG } from './config/wallpaper';
+import { getWallpaperModel, WALLPAPER_CONFIG } from './config/wallpaper';
+import { useBootSequence } from './hooks/useBootSequence';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 import { useViewportMode } from './hooks/useViewportMode';
 import {
@@ -56,6 +59,20 @@ export default function App() {
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
   const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
   const [mobileSheet, setMobileSheet] = useState<MobileSheetState>(null);
+  const [sceneProgress, setSceneProgress] = useState(0);
+  const [sceneReady, setSceneReady] = useState(false);
+
+  const boot = useBootSequence({
+    sceneProgress,
+    sceneReady: sceneReady || !webglAvailable,
+  });
+  const isBooting = boot.phase === 'booting' || boot.phase === 'completing';
+
+  const handleSceneProgress = useCallback((progress: number) => {
+    setSceneProgress(progress);
+  }, []);
+  const handleSceneReady = useCallback(() => setSceneReady(true), []);
+  const handleSceneFallback = useCallback(() => setWebglAvailable(false), []);
 
   useEffect(() => {
     if (!isMobile) {
@@ -140,7 +157,9 @@ export default function App() {
 
   useGlobalShortcuts({
     isSpotlightOpen,
-    onToggleSpotlight: () => setIsSpotlightOpen((prev) => !prev),
+    onToggleSpotlight: () => {
+      if (!isBooting) setIsSpotlightOpen((prev) => !prev);
+    },
     onCloseSpotlight: () => setIsSpotlightOpen(false),
     onCloseTopWindow: closeTopWindow,
   });
@@ -154,6 +173,7 @@ export default function App() {
   }, [prefs.mouseFollow, prefs.idleFloat, updatePrefs]);
 
   const topVisible = getTopVisibleWindow(windowState);
+  const activeModel = getWallpaperModel(prefs.model);
 
   const renderWindowBody = (win: WindowRecord) => {
     switch (win.kind) {
@@ -182,25 +202,34 @@ export default function App() {
           <AboutPortalContent
             appCount={PORTAL_APPS.length}
             wallpaperMode={WALLPAPER_CONFIG.mode}
+            modelCredit={activeModel.credit}
           />
         );
     }
   };
 
   return (
-    <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#060914] text-white">
+    <div
+      className={`relative h-[100dvh] w-screen overflow-hidden bg-[#060914] text-white ${
+        isBooting ? '' : 'is-booted'
+      }`}
+    >
       {/* Layer 0: Instant CSS Backdrop */}
-      <WallpaperBackdrop preset={prefs.preset} />
+      <WallpaperBackdrop preset={prefs.preset} animate={prefs.idleFloat} />
 
       {/* Layer 1: Lazy-loaded 3D Wallpaper */}
-      <SceneErrorBoundary onError={() => setWebglAvailable(false)}>
+      <SceneErrorBoundary onError={handleSceneFallback}>
         <Suspense fallback={null}>
           <WallpaperCanvas
             preset={prefs.preset}
+            modelId={prefs.model}
             mouseFollow={prefs.mouseFollow}
             idleFloat={prefs.idleFloat}
             isMobile={isMobile}
-            onFallback={() => setWebglAvailable(false)}
+            onFallback={handleSceneFallback}
+            onLoadProgress={handleSceneProgress}
+            onReady={handleSceneReady}
+            showLoader={boot.phase === 'done'}
           />
         </Suspense>
       </SceneErrorBoundary>
@@ -266,6 +295,10 @@ export default function App() {
             onOpenWallpaper={openWallpaperWindow}
             onRestoreWindow={(id) => dispatch({ type: 'RESTORE_WINDOW', id })}
           />
+
+          {WALLPAPER_CONFIG.mode === 'glb' && activeModel.credit && (
+            <ModelCredit credit={activeModel.credit} variant="floating" />
+          )}
         </div>
       )}
 
@@ -276,6 +309,9 @@ export default function App() {
         onLaunchApp={launchApp}
         onOpenPreview={openAppPreview}
       />
+
+      {/* Layer top: macOS-style boot screen, dissolves into the desktop */}
+      {boot.phase !== 'done' && <BootScreen phase={boot.phase} progress={boot.progress} />}
     </div>
   );
 }

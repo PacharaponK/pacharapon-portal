@@ -21,7 +21,7 @@ export function DesktopIcons({
   return (
     <nav
       aria-label="Desktop applications"
-      className="pointer-events-none fixed top-12 right-5 z-20 flex max-h-[calc(100dvh-160px)] flex-col flex-wrap-reverse content-start gap-3"
+      className="mac-desktop-icons pointer-events-none fixed top-12 right-5 z-20 flex max-h-[calc(100dvh-160px)] flex-col flex-wrap-reverse content-start gap-3"
     >
       {desktopApps.map((app) => {
         const selected = selectedAppId === app.id;

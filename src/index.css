@@ -35,6 +35,237 @@
   animation: dock-bounce 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes aurora-wave-a {
+  0% {
+    transform: translate3d(-4%, -2%, 0) scale(1.02) skewX(-6deg);
+  }
+  50% {
+    transform: translate3d(3%, 2%, 0) scale(1.07) skewX(4deg);
+  }
+  100% {
+    transform: translate3d(5%, -3%, 0) scale(1.03) skewX(-3deg);
+  }
+}
+
+@keyframes aurora-wave-b {
+  0% {
+    transform: translate3d(4%, 2%, 0) scale(1.05) skewX(5deg);
+  }
+  50% {
+    transform: translate3d(-3%, -2%, 0) scale(1.0) skewX(-5deg);
+  }
+  100% {
+    transform: translate3d(-5%, 3%, 0) scale(1.06) skewX(3deg);
+  }
+}
+
+@keyframes aurora-rays {
+  0% {
+    transform: translate3d(-3%, 0, 0) scaleY(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(2%, -1.5%, 0) scaleY(1.06);
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate3d(4%, 1%, 0) scaleY(0.98);
+    opacity: 0.48;
+  }
+}
+
+@keyframes star-twinkle {
+  0% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0.55;
+  }
+}
+
+.animate-aurora-a {
+  animation: aurora-wave-a 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-aurora-b {
+  animation: aurora-wave-b 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-aurora-rays {
+  animation: aurora-rays 32s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.animate-star-twinkle {
+  animation: star-twinkle 7s ease-in-out infinite alternate;
+}
+
+.animate-star-twinkle-slow {
+  animation: star-twinkle 11s ease-in-out 2s infinite alternate;
+}
+
+/* ---------------------------------------------------------------------------
+ * macOS-style boot screen phases (base layout is inline in index.html)
+ * ------------------------------------------------------------------------- */
+.mac-boot {
+  transition:
+    background-color 0.95s cubic-bezier(0.4, 0, 0.2, 1),
+    backdrop-filter 0.95s cubic-bezier(0.4, 0, 0.2, 1),
+    -webkit-backdrop-filter 0.95s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mac-boot__fill {
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mac-boot__stack {
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Arm the blur while the screen is still black, so the reveal can sharpen it. */
+.mac-boot[data-phase='completing'] {
+  backdrop-filter: blur(36px) saturate(140%);
+  -webkit-backdrop-filter: blur(36px) saturate(140%);
+}
+
+.mac-boot[data-phase='revealing'] {
+  pointer-events: none;
+  background-color: rgba(0, 0, 0, 0);
+  backdrop-filter: blur(0px) saturate(100%);
+  -webkit-backdrop-filter: blur(0px) saturate(100%);
+}
+
+.mac-boot[data-phase='revealing'] .mac-boot__stack {
+  opacity: 0;
+  transform: translateY(4vh) scale(0.96);
+}
+
+/* Desktop entrance once the boot screen starts revealing */
+@keyframes mac-menubar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mac-dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(140%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mac-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mac-home-in {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.is-booted .mac-menubar {
+  animation: mac-menubar-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+
+.is-booted .mac-dock {
+  animation: mac-dock-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+}
+
+.is-booted .mac-desktop-icons {
+  animation: mac-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+.is-booted .mac-mobile-home {
+  animation: mac-home-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+/* macOS 12-spoke activity indicator */
+@keyframes mac-spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mac-spinner {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  animation: mac-spinner-rotate 1s steps(12) infinite;
+}
+
+.mac-spinner > span {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 4px;
+  border-radius: 1px;
+  background: currentColor;
+  transform-origin: 1px 7px;
+}
+
+.aurora-paused,
+.aurora-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-aurora-a,
+  .animate-aurora-b,
+  .animate-aurora-rays,
+  .animate-star-twinkle,
+  .animate-star-twinkle-slow,
+  .is-booted .mac-menubar,
+  .is-booted .mac-dock,
+  .is-booted .mac-desktop-icons,
+  .is-booted .mac-mobile-home {
+    animation: none !important;
+  }
+
+  .mac-spinner {
+    animation-duration: 3s;
+  }
+
+  .mac-boot,
+  .mac-boot__stack {
+    transition-duration: 0.3s;
+  }
+
+  .mac-boot[data-phase='revealing'] .mac-boot__stack {
+    transform: translateY(4vh);
+  }
+}
+
 .mac-glass {
   background: rgba(18, 22, 36, 0.72);
   backdrop-filter: blur(28px) saturate(160%);
