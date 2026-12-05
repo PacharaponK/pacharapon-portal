@@ -9,7 +9,7 @@ import { AllServicesContent } from '../windows/AllServicesContent';
 import { AppPreviewContent } from '../windows/AppPreviewContent';
 import { WallpaperSettingsContent } from '../windows/WallpaperSettingsContent';
 
-type MobileSheetState =
+export type MobileSheetState =
   | { kind: 'services' }
   | { kind: 'wallpaper' }
   | { kind: 'about' }
@@ -23,6 +23,8 @@ interface MobileHomeScreenProps {
   onLaunchApp: (app: PortalApp) => void;
   onUpdatePrefs: (patch: Partial<UserPreferences>) => void;
   onOpenSpotlight: () => void;
+  activeSheet?: MobileSheetState;
+  onChangeSheet?: (sheet: MobileSheetState) => void;
 }
 
 export function MobileHomeScreen({
@@ -32,9 +34,13 @@ export function MobileHomeScreen({
   onLaunchApp,
   onUpdatePrefs,
   onOpenSpotlight,
+  activeSheet,
+  onChangeSheet,
 }: MobileHomeScreenProps) {
   const { statusBarTime } = useClock();
-  const [sheet, setSheet] = useState<MobileSheetState>(null);
+  const [internalSheet, setInternalSheet] = useState<MobileSheetState>(null);
+  const sheet = activeSheet !== undefined ? activeSheet : internalSheet;
+  const setSheet = onChangeSheet ?? setInternalSheet;
 
   const sheetTitle =
     sheet?.kind === 'services'

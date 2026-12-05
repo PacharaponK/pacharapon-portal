@@ -41,7 +41,8 @@ export type WindowAction =
   | { type: 'MINIMIZE_WINDOW'; id: string }
   | { type: 'RESTORE_WINDOW'; id: string }
   | { type: 'TOGGLE_EXPAND_WINDOW'; id: string; bounds: ViewportBounds }
-  | { type: 'MOVE_WINDOW'; id: string; x: number; y: number; bounds: ViewportBounds };
+  | { type: 'MOVE_WINDOW'; id: string; x: number; y: number; bounds: ViewportBounds }
+  | { type: 'CLAMP_ALL_WINDOWS'; bounds: ViewportBounds };
 
 export const INITIAL_WINDOW_STATE: WindowManagerState = {
   windows: [],
@@ -194,6 +195,21 @@ export function windowManagerReducer(
           const clamped = clampWindowPosition(action.x, action.y, w.width, action.bounds);
           return {
             ...w,
+            x: clamped.x,
+            y: clamped.y,
+          };
+        }),
+      };
+
+    case 'CLAMP_ALL_WINDOWS':
+      return {
+        ...state,
+        windows: state.windows.map((w) => {
+          const width = getDefaultWidth(w.kind, w.expanded, action.bounds);
+          const clamped = clampWindowPosition(w.x, w.y, width, action.bounds);
+          return {
+            ...w,
+            width,
             x: clamped.x,
             y: clamped.y,
           };

@@ -2,6 +2,7 @@ import {
   lazy,
   Suspense,
   useCallback,
+  useEffect,
   useReducer,
   useState,
 } from 'react';
@@ -9,7 +10,10 @@ import { DesktopIcons } from './components/desktop/DesktopIcons';
 import { Dock } from './components/desktop/Dock';
 import { MacWindow } from './components/desktop/MacWindow';
 import { MenuBar } from './components/desktop/MenuBar';
-import { MobileHomeScreen } from './components/mobile/MobileHomeScreen';
+import {
+  MobileHomeScreen,
+  type MobileSheetState,
+} from './components/mobile/MobileHomeScreen';
 import { SceneErrorBoundary } from './components/scene/SceneErrorBoundary';
 import { WallpaperBackdrop } from './components/scene/WallpaperBackdrop';
 import { SpotlightModal } from './components/spotlight/SpotlightModal';
@@ -51,6 +55,13 @@ export default function App() {
   const [windowState, dispatch] = useReducer(windowManagerReducer, INITIAL_WINDOW_STATE);
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
   const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
+  const [mobileSheet, setMobileSheet] = useState<MobileSheetState>(null);
+
+  useEffect(() => {
+    if (!isMobile) {
+      dispatch({ type: 'CLAMP_ALL_WINDOWS', bounds });
+    }
+  }, [isMobile, bounds]);
 
   const updatePrefs = useCallback((patch: Partial<UserPreferences>) => {
     setPrefs((prev) => {
@@ -66,6 +77,10 @@ export default function App() {
 
   const openAppPreview = useCallback(
     (app: PortalApp) => {
+      if (isMobile) {
+        setMobileSheet({ kind: 'preview', app });
+        return;
+      }
       dispatch({
         type: 'OPEN_WINDOW',
         payload: {
@@ -77,7 +92,7 @@ export default function App() {
         },
       });
     },
-    [bounds],
+    [isMobile, bounds],
   );
 
   const openServicesWindow = useCallback(() => {
@@ -198,6 +213,8 @@ export default function App() {
           onLaunchApp={launchApp}
           onUpdatePrefs={updatePrefs}
           onOpenSpotlight={() => setIsSpotlightOpen(true)}
+          activeSheet={mobileSheet}
+          onChangeSheet={setMobileSheet}
         />
       ) : (
         <div

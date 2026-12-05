@@ -115,4 +115,35 @@ describe('windowManagerReducer', () => {
     state = windowManagerReducer(state, { type: 'CLOSE_WINDOW', id: 'wallpaper' });
     expect(state.windows).toHaveLength(0);
   });
+
+  it('re-clamps open windows and widths on viewport shrink via CLAMP_ALL_WINDOWS', () => {
+    let state = windowManagerReducer(INITIAL_WINDOW_STATE, {
+      type: 'OPEN_WINDOW',
+      payload: {
+        id: 'services',
+        kind: 'all-services',
+        title: 'All Services',
+        bounds: { width: 1440, height: 900, menuBarHeight: 30, dockHeight: 88 },
+      },
+    });
+
+    state = windowManagerReducer(state, {
+      type: 'MOVE_WINDOW',
+      id: 'services',
+      x: 1200,
+      y: 720,
+      bounds: { width: 1440, height: 900, menuBarHeight: 30, dockHeight: 88 },
+    });
+
+    state = windowManagerReducer(state, {
+      type: 'CLAMP_ALL_WINDOWS',
+      bounds: { width: 780, height: 560, menuBarHeight: 30, dockHeight: 88 },
+    });
+
+    const win = state.windows[0];
+    expect(win.x).toBeLessThanOrEqual(780 - 120);
+    expect(win.y).toBeLessThanOrEqual(560 - 88 - 44);
+    expect(win.y).toBeGreaterThanOrEqual(30);
+    expect(win.width).toBeLessThanOrEqual(780 - 32);
+  });
 });
