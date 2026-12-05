@@ -6,7 +6,6 @@ import {
   useReducer,
   useState,
 } from 'react';
-import { DesktopIcons } from './components/desktop/DesktopIcons';
 import { Dock } from './components/desktop/Dock';
 import { MacWindow } from './components/desktop/MacWindow';
 import { MenuBar } from './components/desktop/MenuBar';
@@ -56,7 +55,6 @@ export default function App() {
   );
   const [webglAvailable, setWebglAvailable] = useState(true);
   const [windowState, dispatch] = useReducer(windowManagerReducer, INITIAL_WINDOW_STATE);
-  const [selectedAppId, setSelectedAppId] = useState<string | null>(null);
   const [isSpotlightOpen, setIsSpotlightOpen] = useState(false);
   const [mobileSheet, setMobileSheet] = useState<MobileSheetState>(null);
   const [sceneProgress, setSceneProgress] = useState(0);
@@ -210,6 +208,7 @@ export default function App() {
 
   return (
     <div
+      data-glass-theme={prefs.preset === 'pirate-cove' ? 'day' : 'night'}
       className={`relative h-[100dvh] w-screen overflow-hidden bg-[#060914] text-white ${
         isBooting ? '' : 'is-booted'
       }`}
@@ -246,10 +245,7 @@ export default function App() {
           onChangeSheet={setMobileSheet}
         />
       ) : (
-        <div
-          onClick={() => setSelectedAppId(null)}
-          className="relative z-20 h-full w-full overflow-hidden"
-        >
+        <div className="relative z-20 h-full w-full overflow-hidden">
           <MenuBar
             onOpenAbout={openAboutWindow}
             onOpenServices={openServicesWindow}
@@ -257,14 +253,6 @@ export default function App() {
             onOpenSpotlight={() => setIsSpotlightOpen(true)}
             motionEnabled={prefs.mouseFollow || prefs.idleFloat}
             onToggleMotion={handleToggleMotion}
-          />
-
-          <DesktopIcons
-            apps={PORTAL_APPS}
-            selectedAppId={selectedAppId}
-            onSelectApp={setSelectedAppId}
-            onOpenPreview={openAppPreview}
-            onLaunchApp={launchApp}
           />
 
           {windowState.windows.map((win) => (

@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { PORTAL_APPS } from '../../config/apps';
 import type { WindowRecord } from '../../state/windowManager';
-import { DesktopIcons } from './DesktopIcons';
 import { Dock } from './Dock';
 import { MacWindow } from './MacWindow';
 import { MenuBar } from './MenuBar';
@@ -44,36 +43,6 @@ describe('MenuBar', () => {
     expect(onToggleMotion).toHaveBeenCalledTimes(1);
 
     expect(screen.getByTestId('menubar-clock')).toHaveTextContent(/\d{1,2}:\d{2}/);
-  });
-});
-
-describe('DesktopIcons', () => {
-  it('handles single-click preview, double-click direct launch, and Enter key', () => {
-    const onSelectApp = vi.fn();
-    const onOpenPreview = vi.fn();
-    const onLaunchApp = vi.fn();
-
-    render(
-      <DesktopIcons
-        apps={PORTAL_APPS}
-        selectedAppId={null}
-        onSelectApp={onSelectApp}
-        onOpenPreview={onOpenPreview}
-        onLaunchApp={onLaunchApp}
-      />,
-    );
-
-    const portfolioIcon = screen.getByRole('button', { name: /Portfolio/i });
-    fireEvent.click(portfolioIcon);
-    expect(onSelectApp).toHaveBeenCalledWith('portfolio');
-    expect(onOpenPreview).toHaveBeenCalledWith(PORTAL_APPS[0]);
-
-    fireEvent.doubleClick(portfolioIcon);
-    expect(onLaunchApp).toHaveBeenCalledWith(PORTAL_APPS[0]);
-
-    const taIcon = screen.getByRole('button', { name: /TA@CoE/i });
-    fireEvent.keyDown(taIcon, { key: 'Enter' });
-    expect(onOpenPreview).toHaveBeenCalledWith(PORTAL_APPS[1]);
   });
 });
 
