@@ -1,9 +1,18 @@
+import { WALLPAPER_CONFIG, type WallpaperModelCredit } from '../../config/wallpaper';
+import { ModelCredit } from '../scene/ModelCredit';
+
 interface AboutPortalContentProps {
   appCount: number;
   wallpaperMode: 'procedural' | 'glb';
+  modelCredit?: WallpaperModelCredit;
 }
 
-export function AboutPortalContent({ appCount, wallpaperMode }: AboutPortalContentProps) {
+export function AboutPortalContent({
+  appCount,
+  wallpaperMode,
+  modelCredit,
+}: AboutPortalContentProps) {
+  const resolvedCredit = modelCredit ?? WALLPAPER_CONFIG.glb?.credit;
   return (
     <div className="space-y-4 p-5 text-center">
       <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-gradient-to-br from-sky-500/30 via-indigo-500/25 to-pink-500/25 shadow-inner">
@@ -29,6 +38,10 @@ export function AboutPortalContent({ appCount, wallpaperMode }: AboutPortalConte
           <span className="font-medium text-white">Static SPA (Vercel)</span>
         </div>
       </div>
+
+      {wallpaperMode === 'glb' && resolvedCredit && (
+        <ModelCredit credit={resolvedCredit} variant="card" />
+      )}
 
       <div className="space-y-2 rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-left text-xs">
         <div className="font-medium text-white/85">Keyboard Shortcuts</div>

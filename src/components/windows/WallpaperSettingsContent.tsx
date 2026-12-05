@@ -1,6 +1,7 @@
 import {
-  WALLPAPER_CONFIG,
+  WALLPAPER_MODELS,
   WALLPAPER_PRESETS,
+  type WallpaperModelId,
   type WallpaperPresetId,
 } from '../../config/wallpaper';
 import type { UserPreferences } from '../../state/preferences';
@@ -16,6 +17,7 @@ export function WallpaperSettingsContent({
   webglAvailable,
   onUpdatePrefs,
 }: WallpaperSettingsContentProps) {
+  const models = Object.values(WALLPAPER_MODELS);
   const presets = Object.values(WALLPAPER_PRESETS);
 
   return (
@@ -28,6 +30,46 @@ export function WallpaperSettingsContent({
           WebGL is unavailable on this browser/device. Showing the CSS backdrop fallback.
         </div>
       )}
+
+      <div>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-white/55">
+          3D Model
+        </h3>
+        <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
+          {models.map((model) => {
+            const active = prefs.model === model.id;
+            return (
+              <button
+                key={model.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onUpdatePrefs({ model: model.id as WallpaperModelId })}
+                className={`group flex flex-col items-start justify-between gap-2 rounded-2xl border p-3 text-left transition ${
+                  active
+                    ? 'border-sky-400 bg-sky-400/15 shadow-sm'
+                    : 'border-white/10 bg-white/[0.04] hover:border-white/25 hover:bg-white/[0.08]'
+                }`}
+              >
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-white">{model.label}</span>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                      active
+                        ? 'bg-sky-400/25 text-sky-200'
+                        : 'bg-white/10 text-white/65'
+                    }`}
+                  >
+                    {model.badge}
+                  </span>
+                </div>
+                <div className="text-[11px] leading-snug text-white/60">
+                  {model.subtitle}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       <div>
         <h3 className="text-xs font-semibold uppercase tracking-wider text-white/55">
@@ -117,21 +159,6 @@ export function WallpaperSettingsContent({
             />
           </button>
         </div>
-      </div>
-
-      <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-xs text-white/70">
-        <div className="flex items-center justify-between">
-          <span className="font-medium text-white">Active 3D Source</span>
-          <span className="rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] text-sky-300">
-            {WALLPAPER_CONFIG.mode === 'glb' ? 'Custom GLB' : 'Procedural'}
-          </span>
-        </div>
-        <p className="mt-2 leading-relaxed text-white/60">
-          To swap in your own 3D model, drop a <code className="text-white/90">.glb</code> file
-          into <code className="text-white/90">public/models/</code> and set{' '}
-          <code className="text-white/90">mode: &apos;glb&apos;</code> in{' '}
-          <code className="text-white/90">src/config/wallpaper.ts</code>.
-        </p>
       </div>
     </div>
   );

@@ -89,22 +89,33 @@ describe('AllServicesContent', () => {
 });
 
 describe('WallpaperSettingsContent', () => {
-  it('renders presets, updates preferences, shows GLB guidance, and warns when WebGL is off', () => {
+  it('renders models, presets, updates preferences, and warns when WebGL is off', () => {
     const onUpdatePrefs = vi.fn();
     render(
       <WallpaperSettingsContent
-        prefs={{ preset: 'midnight-glass', mouseFollow: true, idleFloat: true }}
+        prefs={{
+          preset: 'midnight-glass',
+          model: 'pirate-farm',
+          mouseFollow: true,
+          idleFloat: true,
+        }}
         webglAvailable={false}
         onUpdatePrefs={onUpdatePrefs}
       />,
     );
 
+    expect(screen.getByText('Pirate Farm')).toBeInTheDocument();
+    expect(screen.getByText('Little Witch Academia')).toBeInTheDocument();
+    expect(screen.getByText('Celestial Anime Girl')).toBeInTheDocument();
     expect(screen.getByText('Midnight Glass')).toBeInTheDocument();
     expect(screen.getByText('Aurora Prism')).toBeInTheDocument();
     expect(screen.getByText('Obsidian Rings')).toBeInTheDocument();
-    expect(screen.getByText(/Procedural/i)).toBeInTheDocument();
-    expect(screen.getByText(/public\/models\//i)).toBeInTheDocument();
     expect(screen.getByText(/WebGL/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Active 3D Source/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/public\/models\//i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Little Witch Academia/i }));
+    expect(onUpdatePrefs).toHaveBeenCalledWith({ model: 'little-witch-academia' });
 
     fireEvent.click(screen.getByRole('button', { name: /Aurora Prism/i }));
     expect(onUpdatePrefs).toHaveBeenCalledWith({ preset: 'aurora-prism' });
@@ -124,5 +135,20 @@ describe('AboutPortalContent', () => {
     expect(screen.getByText(/3 services/i)).toBeInTheDocument();
     expect(screen.getByText('⌘K')).toBeInTheDocument();
     expect(screen.getByText('Esc')).toBeInTheDocument();
+  });
+
+  it('renders 3D model attribution card when wallpaperMode is glb', () => {
+    render(<AboutPortalContent appCount={3} wallpaperMode="glb" />);
+    expect(screen.getByText(/3D Model Attribution/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Final Project: Pirate Farm with chonky animal/ }),
+    ).toHaveAttribute(
+      'href',
+      'https://sketchfab.com/3d-models/final-project-pirate-farm-with-chonky-animal-9043fd3f9b38433b86f990ec542a80c4',
+    );
+    expect(screen.getByText(/builuiju007/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /CC Attribution 4\.0/i }),
+    ).toHaveAttribute('href', 'http://creativecommons.org/licenses/by/4.0/');
   });
 });

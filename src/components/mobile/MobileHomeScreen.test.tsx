@@ -12,7 +12,12 @@ describe('MobileHomeScreen', () => {
     render(
       <MobileHomeScreen
         apps={PORTAL_APPS}
-        prefs={{ preset: 'midnight-glass', mouseFollow: true, idleFloat: true }}
+        prefs={{
+          preset: 'midnight-glass',
+          model: 'pirate-farm',
+          mouseFollow: true,
+          idleFloat: true,
+        }}
         webglAvailable={true}
         onLaunchApp={onLaunchApp}
         onUpdatePrefs={onUpdatePrefs}

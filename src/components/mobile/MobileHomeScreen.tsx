@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import type { PortalApp } from '../../config/apps';
-import { WALLPAPER_CONFIG } from '../../config/wallpaper';
+import { getWallpaperModel, WALLPAPER_CONFIG } from '../../config/wallpaper';
 import { useClock } from '../../hooks/useClock';
 import type { UserPreferences } from '../../state/preferences';
 import { AppIcon } from '../icons/AppIcon';
+import { ModelCredit } from '../scene/ModelCredit';
 import { AboutPortalContent } from '../windows/AboutPortalContent';
 import { AllServicesContent } from '../windows/AllServicesContent';
 import { AppPreviewContent } from '../windows/AppPreviewContent';
@@ -41,6 +42,7 @@ export function MobileHomeScreen({
   const [internalSheet, setInternalSheet] = useState<MobileSheetState>(null);
   const sheet = activeSheet !== undefined ? activeSheet : internalSheet;
   const setSheet = onChangeSheet ?? setInternalSheet;
+  const activeModel = getWallpaperModel(prefs.model);
 
   const sheetTitle =
     sheet?.kind === 'services'
@@ -54,7 +56,7 @@ export function MobileHomeScreen({
             : '';
 
   return (
-    <div className="relative z-20 flex h-[100dvh] flex-col justify-between overflow-hidden px-5 pt-3 pb-5 select-none">
+    <div className="mac-mobile-home relative z-20 flex h-[100dvh] flex-col justify-between overflow-hidden px-5 pt-3 pb-5 select-none">
       {/* Compact iOS-style status bar */}
       <header className="flex items-center justify-between text-xs font-medium text-white/90">
         <span className="font-semibold tracking-tight">pacharapon.dev</span>
@@ -97,6 +99,9 @@ export function MobileHomeScreen({
       </main>
 
       {/* Bottom Glass Dock */}
+      {WALLPAPER_CONFIG.mode === 'glb' && activeModel.credit && (
+        <ModelCredit credit={activeModel.credit} variant="inline" />
+      )}
       <nav
         aria-label="Mobile quick actions"
         className="mac-dock-glass mx-auto flex w-full max-w-sm items-center justify-around rounded-3xl px-4 py-2.5"
@@ -168,6 +173,7 @@ export function MobileHomeScreen({
                 <AboutPortalContent
                   appCount={apps.length}
                   wallpaperMode={WALLPAPER_CONFIG.mode}
+                  modelCredit={activeModel.credit}
                 />
               )}
               {sheet.kind === 'preview' && (
