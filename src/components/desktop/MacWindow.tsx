@@ -86,8 +86,8 @@ export function MacWindow({
         width: windowRecord.width,
         zIndex: windowRecord.zIndex,
       }}
-      className={`mac-glass fixed overflow-hidden rounded-2xl transition-shadow ${
-        isFocused ? 'ring-1 ring-white/25' : 'opacity-95 ring-1 ring-white/10'
+      className={`mac-glass fixed overflow-hidden rounded-[22px] transition-shadow ${
+        isFocused ? 'ring-1 ring-white/30' : 'opacity-95 ring-1 ring-white/12'
       }`}
     >
       <div
@@ -95,7 +95,7 @@ export function MacWindow({
         onPointerMove={handleTitlePointerMove}
         onPointerUp={handleTitlePointerUp}
         onPointerCancel={handleTitlePointerUp}
-        className="flex h-10 cursor-grab items-center justify-between border-b border-white/10 bg-white/[0.04] px-3.5 select-none active:cursor-grabbing"
+        className="flex h-10 cursor-grab items-center justify-between border-b border-white/15 bg-white/[0.06] px-3.5 select-none active:cursor-grabbing"
       >
         <div className="flex items-center gap-2">
           <button

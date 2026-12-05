@@ -4,6 +4,61 @@
   :root {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Noto Sans Thai", system-ui, sans-serif;
     color-scheme: dark;
+    --glass-bg: rgba(16, 22, 40, 0.54);
+    --glass-bg-sheen: linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.03) 42%,
+      rgba(255, 255, 255, 0.06) 100%
+    );
+    --glass-border: rgba(255, 255, 255, 0.22);
+    --glass-highlight-top: rgba(255, 255, 255, 0.45);
+    --glass-highlight-side: rgba(255, 255, 255, 0.16);
+    --glass-shadow: 0 26px 64px rgba(0, 0, 0, 0.55);
+    --dock-bg:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.04) 48%,
+        rgba(255, 255, 255, 0.07) 100%
+      ),
+      rgba(16, 22, 42, 0.44);
+    --dock-border: rgba(255, 255, 255, 0.28);
+    --dock-highlight-top: rgba(255, 255, 255, 0.58);
+    --dock-shadow: 0 22px 52px rgba(0, 0, 0, 0.52);
+    --menubar-bg:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%),
+      rgba(10, 14, 28, 0.36);
+    --menubar-border: rgba(255, 255, 255, 0.16);
+  }
+
+  [data-glass-theme='day'] {
+    --glass-bg: rgba(12, 34, 62, 0.42);
+    --glass-bg-sheen: linear-gradient(
+      155deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.06) 44%,
+      rgba(186, 230, 253, 0.12) 100%
+    );
+    --glass-border: rgba(255, 255, 255, 0.36);
+    --glass-highlight-top: rgba(255, 255, 255, 0.68);
+    --glass-highlight-side: rgba(255, 255, 255, 0.28);
+    --glass-shadow: 0 24px 60px rgba(8, 36, 62, 0.34);
+    --dock-bg:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.1) 48%,
+        rgba(186, 230, 253, 0.14) 100%
+      ),
+      rgba(10, 44, 72, 0.32);
+    --dock-border: rgba(255, 255, 255, 0.48);
+    --dock-highlight-top: rgba(255, 255, 255, 0.78);
+    --dock-shadow: 0 20px 48px rgba(6, 36, 62, 0.34);
+    --menubar-bg:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 100%),
+      rgba(12, 46, 82, 0.24);
+    --menubar-border: rgba(255, 255, 255, 0.32);
   }
 
   html,
@@ -109,14 +164,72 @@
   animation: star-twinkle 11s ease-in-out 2s infinite alternate;
 }
 
+@keyframes cloud-drift-slow {
+  0% {
+    transform: translate3d(-4%, 0, 0);
+  }
+  100% {
+    transform: translate3d(4%, -1%, 0);
+  }
+}
+
+@keyframes cloud-drift-mid {
+  0% {
+    transform: translate3d(4%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-4%, 1%, 0);
+  }
+}
+
+@keyframes sun-glow-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.88;
+  }
+  100% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes sea-shimmer {
+  0% {
+    transform: translate3d(-2%, 0, 0) scaleX(0.96);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(2%, 0, 0) scaleX(1.04);
+    opacity: 0.95;
+  }
+}
+
+.animate-clouds-slow {
+  animation: cloud-drift-slow 36s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-clouds-mid {
+  animation: cloud-drift-mid 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-sun-glow {
+  animation: sun-glow-pulse 14s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.animate-sea-shimmer {
+  animation: sea-shimmer 10s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
 /* ---------------------------------------------------------------------------
- * macOS-style boot screen phases (base layout is inline in index.html)
+ * Boot screen phases (base layout + colours are inline in index.html so the
+ * screen paints before any JS/CSS loads)
  * ------------------------------------------------------------------------- */
 .mac-boot {
-  transition:
-    background-color 0.95s cubic-bezier(0.4, 0, 0.2, 1),
-    backdrop-filter 0.95s cubic-bezier(0.4, 0, 0.2, 1),
-    -webkit-backdrop-filter 0.95s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .mac-boot__fill {
@@ -125,26 +238,19 @@
 
 .mac-boot__stack {
   transition:
-    opacity 0.35s ease-out,
-    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.4s ease-out,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Arm the blur while the screen is still black, so the reveal can sharpen it. */
-.mac-boot[data-phase='completing'] {
-  backdrop-filter: blur(36px) saturate(140%);
-  -webkit-backdrop-filter: blur(36px) saturate(140%);
-}
-
+/* The sky crossfades straight into the matching wallpaper scene. */
 .mac-boot[data-phase='revealing'] {
   pointer-events: none;
-  background-color: rgba(0, 0, 0, 0);
-  backdrop-filter: blur(0px) saturate(100%);
-  -webkit-backdrop-filter: blur(0px) saturate(100%);
+  opacity: 0;
 }
 
 .mac-boot[data-phase='revealing'] .mac-boot__stack {
   opacity: 0;
-  transform: translateY(4vh) scale(0.96);
+  transform: translateY(-4vh) scale(1.04);
 }
 
 /* Desktop entrance once the boot screen starts revealing */
@@ -170,17 +276,6 @@
   }
 }
 
-@keyframes mac-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 @keyframes mac-home-in {
   from {
     opacity: 0;
@@ -198,10 +293,6 @@
 
 .is-booted .mac-dock {
   animation: mac-dock-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
-}
-
-.is-booted .mac-desktop-icons {
-  animation: mac-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
 }
 
 .is-booted .mac-mobile-home {
@@ -245,9 +336,13 @@
   .animate-aurora-rays,
   .animate-star-twinkle,
   .animate-star-twinkle-slow,
+  .animate-clouds-slow,
+  .animate-clouds-mid,
+  .animate-sun-glow,
+  .animate-sea-shimmer,
+  .animate-glass-tooltip,
   .is-booted .mac-menubar,
   .is-booted .mac-dock,
-  .is-booted .mac-desktop-icons,
   .is-booted .mac-mobile-home {
     animation: none !important;
   }
@@ -262,28 +357,106 @@
   }
 
   .mac-boot[data-phase='revealing'] .mac-boot__stack {
-    transform: translateY(4vh);
+    transform: translateY(-2vh);
   }
 }
 
+@keyframes glass-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-glass-tooltip {
+  animation: glass-tooltip-in 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .mac-glass {
-  background: rgba(18, 22, 36, 0.72);
-  backdrop-filter: blur(28px) saturate(160%);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--glass-bg-sheen), var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(195%) brightness(1.06);
+  -webkit-backdrop-filter: blur(26px) saturate(195%) brightness(1.06);
+  border: 1px solid var(--glass-border);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    var(--glass-shadow),
+    inset 0 1px 0.5px var(--glass-highlight-top),
+    inset 1px 0 0 var(--glass-highlight-side),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.08);
 }
 
 .mac-dock-glass {
-  background: rgba(20, 25, 42, 0.56);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  position: relative;
+  overflow: visible;
+  background: var(--dock-bg);
+  backdrop-filter: blur(24px) saturate(210%) brightness(1.1);
+  -webkit-backdrop-filter: blur(24px) saturate(210%) brightness(1.1);
+  border: 1px solid var(--dock-border);
   box-shadow:
-    0 18px 44px rgba(0, 0, 0, 0.48),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    var(--dock-shadow),
+    inset 0 1px 0.5px var(--dock-highlight-top),
+    inset 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.14);
+}
+
+.mac-dock-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    140px circle at var(--dock-mx, 50%) 0%,
+    rgba(255, 255, 255, 0.36),
+    rgba(255, 255, 255, 0.08) 45%,
+    transparent 72%
+  );
+  opacity: var(--dock-sheen-opacity, 0);
+  transition: opacity 220ms ease;
+}
+
+.mac-menubar-glass {
+  background: var(--menubar-bg);
+  backdrop-filter: blur(20px) saturate(190%) brightness(1.06);
+  -webkit-backdrop-filter: blur(20px) saturate(190%) brightness(1.06);
+  border-bottom: 1px solid var(--menubar-border);
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 20px rgba(0, 0, 0, 0.14);
+}
+
+.mac-glass-pill {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%),
+    rgba(12, 22, 42, 0.45);
+  backdrop-filter: blur(18px) saturate(190%);
+  -webkit-backdrop-filter: blur(18px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.mac-glass-tile {
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0.14) 100%),
+    rgba(16, 28, 52, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.mac-glass-tile:hover {
+  border-color: rgba(255, 255, 255, 0.48);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .mac-scrollbar::-webkit-scrollbar {

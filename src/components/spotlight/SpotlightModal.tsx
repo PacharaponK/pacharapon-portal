@@ -75,14 +75,14 @@ export function SpotlightModal({
       <div
         data-testid="spotlight-backdrop"
         onClick={onClose}
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+        className="fixed inset-0 bg-slate-950/35 backdrop-blur-md"
       />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Spotlight Quick Launcher"
-        className="mac-glass relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-white/20"
+        className="mac-glass relative z-10 w-full max-w-xl overflow-hidden rounded-[22px]"
       >
         <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3.5">
           <svg
@@ -109,7 +109,7 @@ export function SpotlightModal({
             aria-label="Spotlight search"
             className="w-full bg-transparent text-base text-white placeholder:text-white/45 focus:outline-none"
           />
-          <kbd className="rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-white/60">
+          <kbd className="mac-glass-pill rounded-md px-1.5 py-0.5 font-mono text-[11px] text-white/75">
             Esc
           </kbd>
         </div>

@@ -20,12 +20,12 @@ export function MenuBar({
   const { menuBarTime } = useClock();
 
   return (
-    <header className="mac-menubar fixed inset-x-0 top-0 z-40 flex h-[30px] items-center justify-between border-b border-white/10 bg-slate-950/55 px-3 text-xs text-white/90 backdrop-blur-xl select-none">
+    <header className="mac-menubar mac-menubar-glass fixed inset-x-0 top-0 z-40 flex h-[32px] items-center justify-between px-3 text-xs text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] select-none">
       <div className="flex items-center gap-1">
         <button
           type="button"
           onClick={onOpenAbout}
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-semibold tracking-tight text-white transition hover:bg-white/15"
+          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold tracking-tight text-white transition hover:bg-white/20"
         >
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <polygon
@@ -42,7 +42,7 @@ export function MenuBar({
         <button
           type="button"
           onClick={onOpenServices}
-          className="rounded-md px-2 py-0.5 text-white/80 transition hover:bg-white/15 hover:text-white"
+          className="rounded-full px-2.5 py-0.5 text-white/90 transition hover:bg-white/20 hover:text-white"
         >
           Services
         </button>
@@ -50,7 +50,7 @@ export function MenuBar({
         <button
           type="button"
           onClick={onOpenWallpaper}
-          className="rounded-md px-2 py-0.5 text-white/80 transition hover:bg-white/15 hover:text-white"
+          className="rounded-full px-2.5 py-0.5 text-white/90 transition hover:bg-white/20 hover:text-white"
         >
           Wallpaper
         </button>
@@ -61,13 +61,13 @@ export function MenuBar({
           type="button"
           onClick={onOpenSpotlight}
           aria-label="Open Spotlight"
-          className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/10 px-2 py-0.5 text-[11px] text-white/85 transition hover:bg-white/20"
+          className="mac-glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] text-white/95 transition hover:brightness-110"
         >
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2.2" />
             <path d="M16.5 16.5L21 21" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
           </svg>
-          <span className="font-mono text-[10px] text-white/70">⌘K</span>
+          <span className="font-mono text-[10px] text-white/80">⌘K</span>
         </button>
 
         <button
@@ -76,10 +76,10 @@ export function MenuBar({
           aria-label={motionEnabled ? 'Pause 3D Motion' : 'Resume 3D Motion'}
           aria-pressed={motionEnabled}
           title={motionEnabled ? '3D Motion: On' : '3D Motion: Paused'}
-          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] transition ${
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] transition ${
             motionEnabled
-              ? 'text-sky-300 hover:bg-white/15'
-              : 'text-white/50 hover:bg-white/15 hover:text-white/85'
+              ? 'text-sky-200 hover:bg-white/20'
+              : 'text-white/60 hover:bg-white/20 hover:text-white/90'
           }`}
         >
           <span

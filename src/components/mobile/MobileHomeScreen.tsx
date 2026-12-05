@@ -58,7 +58,7 @@ export function MobileHomeScreen({
   return (
     <div className="mac-mobile-home relative z-20 flex h-[100dvh] flex-col justify-between overflow-hidden px-5 pt-3 pb-5 select-none">
       {/* Compact iOS-style status bar */}
-      <header className="flex items-center justify-between text-xs font-medium text-white/90">
+      <header className="flex items-center justify-between text-xs font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
         <span className="font-semibold tracking-tight">pacharapon.dev</span>
         <div className="flex items-center gap-2.5">
           <span data-testid="mobile-clock" className="tabular-nums text-white/85">

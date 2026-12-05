@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import type { PortalApp } from '../../config/apps';
 import type { WindowRecord } from '../../state/windowManager';
 import { AppIcon } from '../icons/AppIcon';
@@ -21,8 +21,11 @@ export function Dock({
   onRestoreWindow,
 }: DockProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [pointerX, setPointerX] = useState<number | null>(null);
   const [bouncingId, setBouncingId] = useState<string | null>(null);
   const bounceTimerRef = useRef<number | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     return () => {
@@ -38,11 +41,47 @@ export function Dock({
   const hasWallpaperWindow = windows.some((w) => w.id === 'wallpaper');
 
   const getScale = (index: number) => {
+    const maxScale = 1.32;
+    const influenceRadius = 110;
+
+    if (pointerX !== null) {
+      const btn = itemRefs.current[index];
+      if (btn) {
+        const rect = btn.getBoundingClientRect();
+        if (rect.width > 0) {
+          const center = rect.left + rect.width / 2;
+          const distance = Math.abs(pointerX - center);
+          if (distance >= influenceRadius) return 1;
+          const t = (1 + Math.cos((Math.PI * distance) / influenceRadius)) / 2;
+          return 1 + (maxScale - 1) * t;
+        }
+      }
+    }
+
     if (hoveredIndex === null) return 1;
     const distance = Math.abs(hoveredIndex - index);
-    if (distance === 0) return 1.28;
-    if (distance === 1) return 1.12;
+    if (distance === 0) return maxScale;
+    if (distance === 1) return 1.14;
     return 1;
+  };
+
+  const handleNavMouseMove = (event: ReactMouseEvent<HTMLElement>) => {
+    const nav = navRef.current;
+    if (nav) {
+      const rect = nav.getBoundingClientRect();
+      if (rect.width > 0) {
+        const pct = Math.min(100, Math.max(0, ((event.clientX - rect.left) / rect.width) * 100));
+        nav.style.setProperty('--dock-mx', `${pct.toFixed(1)}%`);
+        nav.style.setProperty('--dock-sheen-opacity', '1');
+      }
+    }
+    setPointerX(event.clientX);
+  };
+
+  const handleNavMouseLeave = () => {
+    setHoveredIndex(null);
+    setPointerX(null);
+    navRef.current?.style.setProperty('--dock-sheen-opacity', '0');
   };
 
   const triggerLaunch = (app: PortalApp) => {
@@ -54,35 +93,50 @@ export function Dock({
     onLaunchApp(app);
   };
 
+  const servicesIndex = pinnedApps.length;
+  const wallpaperIndex = pinnedApps.length + 1;
+  const servicesScale = getScale(servicesIndex);
+  const wallpaperScale = getScale(wallpaperIndex);
+
   return (
     <div className="mac-dock pointer-events-none fixed inset-x-0 bottom-3.5 z-40 flex justify-center px-4">
       <nav
+        ref={navRef}
         aria-label="Application Dock"
-        onMouseLeave={() => setHoveredIndex(null)}
-        className="mac-dock-glass pointer-events-auto flex items-end gap-2.5 rounded-[24px] px-3.5 py-2.5"
+        onMouseMove={handleNavMouseMove}
+        onMouseLeave={handleNavMouseLeave}
+        className="mac-dock-glass pointer-events-auto flex items-end gap-2 rounded-[26px] px-3.5 py-2.5"
       >
         {pinnedApps.map((app, index) => {
           const isOpen = windows.some((w) => w.appId === app.id);
           const scale = getScale(index);
+          const itemMargin = (scale - 1) * 10;
           const bouncing = bouncingId === app.id;
 
           return (
-            <div key={app.id} className="relative flex flex-col items-center">
+            <div
+              key={app.id}
+              style={{ marginLeft: itemMargin, marginRight: itemMargin }}
+              className="relative flex flex-col items-center transition-[margin] duration-150"
+            >
               {hoveredIndex === index && (
-                <div className="pointer-events-none absolute -top-10 whitespace-nowrap rounded-lg border border-white/15 bg-slate-950/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-lg backdrop-blur-md">
+                <div className="mac-glass-pill animate-glass-tooltip pointer-events-none absolute -top-11 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium text-white shadow-lg">
                   {app.name}
                 </div>
               )}
 
               <button
+                ref={(el) => {
+                  itemRefs.current[index] = el;
+                }}
                 type="button"
                 aria-label={`Launch ${app.name}`}
                 onMouseEnter={() => setHoveredIndex(index)}
                 onClick={() => triggerLaunch(app)}
                 style={{
-                  transform: `scale(${scale}) translateY(${scale > 1 ? -4 : 0}px)`,
+                  transform: `scale(${scale}) translateY(${-(scale - 1) * 20}px)`,
                 }}
-                className={`origin-bottom rounded-2xl transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+                className={`origin-bottom rounded-2xl transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
                   bouncing ? 'animate-dock-bounce' : ''
                 }`}
               >
@@ -95,34 +149,46 @@ export function Dock({
               </button>
 
               <span
-                className={`mt-1 h-1 w-1 rounded-full transition-opacity ${
-                  isOpen ? 'bg-white/85 opacity-100' : 'opacity-0'
+                className={`mt-1 h-1 rounded-full transition-all ${
+                  isOpen
+                    ? 'w-2.5 bg-white/95 opacity-100 shadow-[0_0_8px_rgba(255,255,255,0.85)]'
+                    : 'w-1 bg-white/85 opacity-0'
                 }`}
               />
             </div>
           );
         })}
 
-        <div className="mx-0.5 mb-2 h-9 w-px bg-white/15" aria-hidden="true" />
+        <div
+          className="mx-0.5 mb-2 h-9 w-px bg-gradient-to-b from-transparent via-white/35 to-transparent"
+          aria-hidden="true"
+        />
 
         {/* All Services Utility */}
-        <div className="relative flex flex-col items-center">
-          {hoveredIndex === pinnedApps.length && (
-            <div className="pointer-events-none absolute -top-10 whitespace-nowrap rounded-lg border border-white/15 bg-slate-950/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-lg">
+        <div
+          style={{
+            marginLeft: (servicesScale - 1) * 10,
+            marginRight: (servicesScale - 1) * 10,
+          }}
+          className="relative flex flex-col items-center transition-[margin] duration-150"
+        >
+          {hoveredIndex === servicesIndex && (
+            <div className="mac-glass-pill animate-glass-tooltip pointer-events-none absolute -top-11 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium text-white shadow-lg">
               All Services
             </div>
           )}
           <button
+            ref={(el) => {
+              itemRefs.current[servicesIndex] = el;
+            }}
             type="button"
             aria-label="All Services"
-            onMouseEnter={() => setHoveredIndex(pinnedApps.length)}
+            onMouseEnter={() => setHoveredIndex(servicesIndex)}
             onClick={onOpenServices}
             style={{
-              transform: `scale(${getScale(pinnedApps.length)}) translateY(${
-                getScale(pinnedApps.length) > 1 ? -4 : 0
-              }px)`,
+              transform: `scale(${servicesScale}) translateY(${-(servicesScale - 1) * 20}px)`,
             }}
-            className="flex h-12 w-12 origin-bottom items-center justify-center rounded-2xl border border-white/20 bg-gradient-to-br from-slate-700/80 to-slate-900/90 text-white shadow-lg transition-transform duration-150 hover:border-white/35 focus:outline-none"
+            className="mac-glass-tile flex h-12 w-12 origin-bottom items-center justify-center rounded-2xl text-white transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" strokeWidth="1.9" />
@@ -133,30 +199,39 @@ export function Dock({
           </button>
           <span
             data-testid={hasServicesWindow ? 'dock-dot-services' : undefined}
-            className={`mt-1 h-1 w-1 rounded-full transition-opacity ${
-              hasServicesWindow ? 'bg-white/85 opacity-100' : 'opacity-0'
+            className={`mt-1 h-1 rounded-full transition-all ${
+              hasServicesWindow
+                ? 'w-2.5 bg-white/95 opacity-100 shadow-[0_0_8px_rgba(255,255,255,0.85)]'
+                : 'w-1 bg-white/85 opacity-0'
             }`}
           />
         </div>
 
         {/* Wallpaper Settings Utility */}
-        <div className="relative flex flex-col items-center">
-          {hoveredIndex === pinnedApps.length + 1 && (
-            <div className="pointer-events-none absolute -top-10 whitespace-nowrap rounded-lg border border-white/15 bg-slate-950/90 px-2.5 py-1 text-[11px] font-medium text-white shadow-lg">
+        <div
+          style={{
+            marginLeft: (wallpaperScale - 1) * 10,
+            marginRight: (wallpaperScale - 1) * 10,
+          }}
+          className="relative flex flex-col items-center transition-[margin] duration-150"
+        >
+          {hoveredIndex === wallpaperIndex && (
+            <div className="mac-glass-pill animate-glass-tooltip pointer-events-none absolute -top-11 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-medium text-white shadow-lg">
               Wallpaper Settings
             </div>
           )}
           <button
+            ref={(el) => {
+              itemRefs.current[wallpaperIndex] = el;
+            }}
             type="button"
             aria-label="Wallpaper Settings"
-            onMouseEnter={() => setHoveredIndex(pinnedApps.length + 1)}
+            onMouseEnter={() => setHoveredIndex(wallpaperIndex)}
             onClick={onOpenWallpaper}
             style={{
-              transform: `scale(${getScale(pinnedApps.length + 1)}) translateY(${
-                getScale(pinnedApps.length + 1) > 1 ? -4 : 0
-              }px)`,
+              transform: `scale(${wallpaperScale}) translateY(${-(wallpaperScale - 1) * 20}px)`,
             }}
-            className="flex h-12 w-12 origin-bottom items-center justify-center rounded-2xl border border-white/20 bg-gradient-to-br from-indigo-500/70 to-slate-900/90 text-white shadow-lg transition-transform duration-150 hover:border-white/35 focus:outline-none"
+            className="mac-glass-tile flex h-12 w-12 origin-bottom items-center justify-center rounded-2xl text-white transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <polygon
@@ -170,8 +245,10 @@ export function Dock({
           </button>
           <span
             data-testid={hasWallpaperWindow ? 'dock-dot-wallpaper' : undefined}
-            className={`mt-1 h-1 w-1 rounded-full transition-opacity ${
-              hasWallpaperWindow ? 'bg-white/85 opacity-100' : 'opacity-0'
+            className={`mt-1 h-1 rounded-full transition-all ${
+              hasWallpaperWindow
+                ? 'w-2.5 bg-white/95 opacity-100 shadow-[0_0_8px_rgba(255,255,255,0.85)]'
+                : 'w-1 bg-white/85 opacity-0'
             }`}
           />
         </div>
@@ -179,19 +256,22 @@ export function Dock({
         {/* Minimized Windows Tray */}
         {minimizedWindows.length > 0 && (
           <>
-            <div className="mx-0.5 mb-2 h-9 w-px bg-white/15" aria-hidden="true" />
+            <div
+              className="mx-0.5 mb-2 h-9 w-px bg-gradient-to-b from-transparent via-white/35 to-transparent"
+              aria-hidden="true"
+            />
             {minimizedWindows.map((win) => (
               <div key={win.id} className="flex flex-col items-center">
                 <button
                   type="button"
                   aria-label={`Restore ${win.title}`}
                   onClick={() => onRestoreWindow(win.id)}
-                  className="flex h-12 max-w-[110px] items-center gap-1.5 rounded-2xl border border-white/20 bg-white/10 px-2.5 text-[11px] font-medium text-white shadow transition hover:-translate-y-1 hover:bg-white/20"
+                  className="mac-glass-tile flex h-12 max-w-[120px] items-center gap-1.5 rounded-2xl px-3 text-[11px] font-medium text-white transition hover:-translate-y-1"
                 >
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-amber-300 shadow-[0_0_6px_rgba(252,211,77,0.8)]" />
                   <span className="truncate">{win.title}</span>
                 </button>
-                <span className="mt-1 h-1 w-1 rounded-full bg-amber-300" />
+                <span className="mt-1 h-1 w-2.5 rounded-full bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.8)]" />
               </div>
             ))}
           </>
