@@ -10,37 +10,51 @@ describe('preferences persistence', () => {
   it('respects reducedMotion flag in default preferences', () => {
     expect(getDefaultPreferences(false)).toEqual({
       preset: 'midnight-glass',
+      model: 'pirate-farm',
       mouseFollow: true,
       idleFloat: true,
     });
 
     expect(getDefaultPreferences(true)).toEqual({
       preset: 'midnight-glass',
+      model: 'pirate-farm',
       mouseFollow: false,
       idleFloat: false,
     });
   });
 
-  it('loads valid stored preferences and ignores invalid preset ids', () => {
+  it('loads valid stored preferences and ignores invalid preset or model ids', () => {
     const validStorage = {
       getItem: (key: string) =>
         key === PREFERENCES_STORAGE_KEY
-          ? JSON.stringify({ preset: 'aurora-prism', mouseFollow: false, idleFloat: true })
+          ? JSON.stringify({
+              preset: 'aurora-prism',
+              model: 'little-witch-academia',
+              mouseFollow: false,
+              idleFloat: true,
+            })
           : null,
     };
 
     expect(loadPreferences(validStorage, false)).toEqual({
       preset: 'aurora-prism',
+      model: 'little-witch-academia',
       mouseFollow: false,
       idleFloat: true,
     });
 
     const invalidPresetStorage = {
-      getItem: () => JSON.stringify({ preset: 'invalid-preset', mouseFollow: 'yes' }),
+      getItem: () =>
+        JSON.stringify({
+          preset: 'invalid-preset',
+          model: 'invalid-model',
+          mouseFollow: 'yes',
+        }),
     };
 
     expect(loadPreferences(invalidPresetStorage, false)).toEqual({
       preset: 'midnight-glass',
+      model: 'pirate-farm',
       mouseFollow: true,
       idleFloat: true,
     });

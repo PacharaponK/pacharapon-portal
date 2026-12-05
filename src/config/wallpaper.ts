@@ -1,5 +1,10 @@
 export type WallpaperPresetId = 'midnight-glass' | 'aurora-prism' | 'obsidian-rings';
 
+export type WallpaperModelId =
+  | 'pirate-farm'
+  | 'little-witch-academia'
+  | 'celestial-anime-girl';
+
 export interface WallpaperPresetMeta {
   id: WallpaperPresetId;
   label: string;
@@ -12,20 +17,59 @@ export interface WallpaperPresetMeta {
   accentLightColor: string;
 }
 
+export interface WallpaperModelCredit {
+  title: string;
+  modelUrl: string;
+  author: string;
+  licenseName: string;
+  licenseShortName: string;
+  licenseUrl: string;
+}
+
+export interface WallpaperModelCameraConfig {
+  defaultZ: number;
+  minZ: number;
+  maxZ: number;
+  targetYRange: [number, number];
+  lookAtYRange: [number, number];
+}
+
+export interface WallpaperModelMeta {
+  id: WallpaperModelId;
+  label: string;
+  subtitle: string;
+  badge: string;
+  path: string;
+  scale?: number;
+  position?: [number, number, number];
+  rotationOffset?: [number, number, number];
+  cameraZoom: WallpaperModelCameraConfig;
+  credit: WallpaperModelCredit;
+}
+
 export interface WallpaperConfig {
   mode: 'procedural' | 'glb';
   defaultPreset: WallpaperPresetId;
+  defaultModel: WallpaperModelId;
   glb?: {
     path: string;
     scale?: number;
     position?: [number, number, number];
     rotationOffset?: [number, number, number];
+    credit?: WallpaperModelCredit;
   };
   mouseParallax: {
     enabled: boolean;
     maxYawDeg: number;
     maxPitchDeg: number;
     damping: number;
+  };
+  cameraZoom: {
+    enabled: boolean;
+    defaultZ: number;
+    minZ: number;
+    maxZ: number;
+    stepMultiplier: number;
   };
 }
 
@@ -68,14 +112,98 @@ export const WALLPAPER_PRESETS: Record<WallpaperPresetId, WallpaperPresetMeta> =
   },
 };
 
-export const WALLPAPER_CONFIG: WallpaperConfig = {
-  mode: 'procedural',
-  defaultPreset: 'midnight-glass',
-  glb: {
-    path: '/models/centerpiece.glb',
-    scale: 1,
-    position: [0, 0, 0],
+export const WALLPAPER_MODELS: Record<WallpaperModelId, WallpaperModelMeta> = {
+  'pirate-farm': {
+    id: 'pirate-farm',
+    label: 'Pirate Farm',
+    subtitle: 'Floating chonky-animal pirate island diorama',
+    badge: 'Diorama',
+    path: '/models/pirate-farm.glb',
+    scale: 1.08,
+    position: [0, -0.02, 0],
+    rotationOffset: [0.18, -0.45, 0],
+    cameraZoom: {
+      defaultZ: 4.4,
+      minZ: 2.2,
+      maxZ: 7.4,
+      targetYRange: [0.32, 0.04],
+      lookAtYRange: [0.12, 0.0],
+    },
+    credit: {
+      title: 'Final Project: Pirate Farm with chonky animal',
+      modelUrl:
+        'https://sketchfab.com/3d-models/final-project-pirate-farm-with-chonky-animal-9043fd3f9b38433b86f990ec542a80c4',
+      author: 'builuiju007',
+      licenseName: 'CC Attribution 4.0',
+      licenseShortName: 'CC BY 4.0',
+      licenseUrl: 'http://creativecommons.org/licenses/by/4.0/',
+    },
+  },
+  'little-witch-academia': {
+    id: 'little-witch-academia',
+    label: 'Little Witch Academia',
+    subtitle: 'Cel-shaded Akko witch character',
+    badge: 'Toon',
+    path: '/models/little-witch-academia.glb',
+    scale: 0.95,
+    position: [0, -0.26, 0],
+    rotationOffset: [0, -Math.PI / 2, 0],
+    cameraZoom: {
+      defaultZ: 1.85,
+      minZ: 1.45,
+      maxZ: 5.6,
+      targetYRange: [0.58, 0.04],
+      lookAtYRange: [0.52, 0.0],
+    },
+    credit: {
+      title: 'Little Witch Academia',
+      modelUrl:
+        'https://sketchfab.com/3d-models/little-witch-academia-52d2cafc27c1440c987764294a89d2eb',
+      author: 'qnaman',
+      licenseName: 'CC Attribution 4.0',
+      licenseShortName: 'CC BY 4.0',
+      licenseUrl: 'http://creativecommons.org/licenses/by/4.0/',
+    },
+  },
+  'celestial-anime-girl': {
+    id: 'celestial-anime-girl',
+    label: 'Celestial Anime Girl',
+    subtitle: 'Rigged character with head tracking & cloth motion',
+    badge: 'Rigged',
+    path: '/models/celestial-anime-girl.glb',
+    scale: 0.95,
+    position: [0, -0.26, 0],
     rotationOffset: [0, 0, 0],
+    cameraZoom: {
+      defaultZ: 1.85,
+      minZ: 1.45,
+      maxZ: 5.6,
+      targetYRange: [0.58, 0.04],
+      lookAtYRange: [0.52, 0.0],
+    },
+    credit: {
+      title: 'Celestial Anime Girl',
+      modelUrl: 'https://skfb.ly/pQSDD',
+      author: 'french-cookie',
+      licenseName: 'CC Attribution-NonCommercial-ShareAlike 4.0',
+      licenseShortName: 'CC BY-NC-SA 4.0',
+      licenseUrl: 'http://creativecommons.org/licenses/by-nc-sa/4.0/',
+    },
+  },
+};
+
+const DEFAULT_MODEL = WALLPAPER_MODELS['pirate-farm'];
+
+export const WALLPAPER_CONFIG: WallpaperConfig = {
+  mode: 'glb',
+  defaultPreset: 'midnight-glass',
+  defaultModel: DEFAULT_MODEL.id,
+  glb: {
+    path: DEFAULT_MODEL.path,
+    scale: DEFAULT_MODEL.scale,
+    position: DEFAULT_MODEL.position,
+    rotationOffset: DEFAULT_MODEL.rotationOffset,
+    credit: DEFAULT_MODEL.credit,
   },
   mouseParallax: {
     enabled: true,
@@ -83,7 +211,18 @@ export const WALLPAPER_CONFIG: WallpaperConfig = {
     maxPitchDeg: 9,
     damping: 4.5,
   },
+  cameraZoom: {
+    enabled: true,
+    defaultZ: DEFAULT_MODEL.cameraZoom.defaultZ,
+    minZ: DEFAULT_MODEL.cameraZoom.minZ,
+    maxZ: DEFAULT_MODEL.cameraZoom.maxZ,
+    stepMultiplier: 0.0025,
+  },
 };
+
+export function getWallpaperModel(id: WallpaperModelId): WallpaperModelMeta {
+  return WALLPAPER_MODELS[id] ?? WALLPAPER_MODELS[WALLPAPER_CONFIG.defaultModel];
+}
 
 export function computeNormalizedGlbScale(
   size: [number, number, number],

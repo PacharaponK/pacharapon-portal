@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { filterPortalApps, getAppById, PORTAL_APPS } from './apps';
 import {
   computeNormalizedGlbScale,
+  getWallpaperModel,
   WALLPAPER_CONFIG,
+  WALLPAPER_MODELS,
   WALLPAPER_PRESETS,
 } from './wallpaper';
 
@@ -37,12 +39,41 @@ describe('apps config', () => {
 });
 
 describe('wallpaper config', () => {
-  it('sets procedural default config and mouse parallax bounds', () => {
-    expect(WALLPAPER_CONFIG.mode).toBe('procedural');
+  it('sets glb wallpaper config with pirate-farm default, model catalog, and mouse parallax bounds', () => {
+    expect(WALLPAPER_CONFIG.mode).toBe('glb');
+    expect(WALLPAPER_CONFIG.defaultModel).toBe('pirate-farm');
+    expect(WALLPAPER_CONFIG.glb?.path).toBe('/models/pirate-farm.glb');
+    expect(WALLPAPER_CONFIG.glb?.credit).toEqual({
+      title: 'Final Project: Pirate Farm with chonky animal',
+      modelUrl:
+        'https://sketchfab.com/3d-models/final-project-pirate-farm-with-chonky-animal-9043fd3f9b38433b86f990ec542a80c4',
+      author: 'builuiju007',
+      licenseName: 'CC Attribution 4.0',
+      licenseShortName: 'CC BY 4.0',
+      licenseUrl: 'http://creativecommons.org/licenses/by/4.0/',
+    });
+    expect(Object.keys(WALLPAPER_MODELS).sort()).toEqual([
+      'celestial-anime-girl',
+      'little-witch-academia',
+      'pirate-farm',
+    ]);
+    expect(getWallpaperModel('little-witch-academia').path).toBe(
+      '/models/little-witch-academia.glb',
+    );
+    expect(getWallpaperModel('celestial-anime-girl').path).toBe(
+      '/models/celestial-anime-girl.glb',
+    );
     expect(WALLPAPER_CONFIG.defaultPreset).toBe('midnight-glass');
     expect(WALLPAPER_CONFIG.mouseParallax.enabled).toBe(true);
     expect(WALLPAPER_CONFIG.mouseParallax.maxYawDeg).toBe(14);
     expect(WALLPAPER_CONFIG.mouseParallax.maxPitchDeg).toBe(9);
+    expect(WALLPAPER_CONFIG.cameraZoom.enabled).toBe(true);
+    expect(WALLPAPER_CONFIG.cameraZoom.minZ).toBeLessThan(
+      WALLPAPER_CONFIG.cameraZoom.defaultZ,
+    );
+    expect(WALLPAPER_CONFIG.cameraZoom.defaultZ).toBeLessThan(
+      WALLPAPER_CONFIG.cameraZoom.maxZ,
+    );
   });
 
   it('defines all three wallpaper presets', () => {

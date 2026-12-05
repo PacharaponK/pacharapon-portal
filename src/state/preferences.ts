@@ -1,11 +1,14 @@
 import {
   WALLPAPER_CONFIG,
+  WALLPAPER_MODELS,
   WALLPAPER_PRESETS,
+  type WallpaperModelId,
   type WallpaperPresetId,
 } from '../config/wallpaper';
 
 export interface UserPreferences {
   preset: WallpaperPresetId;
+  model: WallpaperModelId;
   mouseFollow: boolean;
   idleFloat: boolean;
 }
@@ -15,6 +18,7 @@ export const PREFERENCES_STORAGE_KEY = 'pacharapon-portal:prefs:v1';
 export function getDefaultPreferences(reducedMotion: boolean): UserPreferences {
   return {
     preset: WALLPAPER_CONFIG.defaultPreset,
+    model: WALLPAPER_CONFIG.defaultModel,
     mouseFollow: reducedMotion ? false : WALLPAPER_CONFIG.mouseParallax.enabled,
     idleFloat: !reducedMotion,
   };
@@ -22,6 +26,10 @@ export function getDefaultPreferences(reducedMotion: boolean): UserPreferences {
 
 function isValidPresetId(value: unknown): value is WallpaperPresetId {
   return typeof value === 'string' && value in WALLPAPER_PRESETS;
+}
+
+function isValidModelId(value: unknown): value is WallpaperModelId {
+  return typeof value === 'string' && value in WALLPAPER_MODELS;
 }
 
 export function loadPreferences(
@@ -43,6 +51,7 @@ export function loadPreferences(
     const parsed = JSON.parse(raw) as Partial<Record<keyof UserPreferences, unknown>>;
     return {
       preset: isValidPresetId(parsed.preset) ? parsed.preset : defaults.preset,
+      model: isValidModelId(parsed.model) ? parsed.model : defaults.model,
       mouseFollow:
         typeof parsed.mouseFollow === 'boolean' ? parsed.mouseFollow : defaults.mouseFollow,
       idleFloat:
