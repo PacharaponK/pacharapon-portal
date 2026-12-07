@@ -152,6 +152,49 @@ export function AppIcon({ icon, name, accentColor, size = 56 }: AppIconProps) {
     );
   }
 
+  if (icon === 'ebbflow') {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 64 64"
+        fill="none"
+        data-icon="ebbflow"
+        aria-hidden="true"
+        className="shrink-0 drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]"
+      >
+        <defs>
+          <linearGradient id={`${uid}-ef-bg`} x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#2E72AD" />
+            <stop offset="55%" stopColor="#1B4D7A" />
+            <stop offset="100%" stopColor="#0D253D" />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="15" fill={`url(#${uid}-ef-bg)`} />
+        <rect
+          x="2.5"
+          y="2.5"
+          width="59"
+          height="59"
+          rx="14.5"
+          stroke="rgba(255,255,255,0.28)"
+        />
+        <path
+          d="M13.3 28.04C19.24 20.56 26.5 20.56 32 28.04C37.5 35.52 44.76 35.52 50.7 28.04"
+          stroke="#F7F6F2"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M13.3 38.16C19.24 30.68 26.5 30.68 32 38.16C37.5 45.64 44.76 45.64 50.7 38.16"
+          stroke="#7DD3FC"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+
   return (
     <div
       style={{

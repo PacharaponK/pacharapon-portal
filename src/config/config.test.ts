@@ -9,12 +9,13 @@ import {
 } from './wallpaper';
 
 describe('apps config', () => {
-  it('defines the 3 initial portal services with exact URLs and pin flags', () => {
-    expect(PORTAL_APPS).toHaveLength(3);
+  it('defines the portal services with exact URLs and pin flags', () => {
+    expect(PORTAL_APPS).toHaveLength(4);
     expect(PORTAL_APPS.map((a) => ({ id: a.id, url: a.url }))).toEqual([
       { id: 'portfolio', url: 'https://pacharapon.dev/' },
       { id: 'ta-coe', url: 'https://ta-coe.pacharapon.dev/' },
       { id: 'ui-snippets', url: 'https://ui-snippets.pacharapon.dev/' },
+      { id: 'ebbflow', url: 'https://ebbflow.pacharapon.dev/' },
     ]);
     for (const app of PORTAL_APPS) {
       expect(app.pinnedToDock).toBe(true);
@@ -24,17 +25,19 @@ describe('apps config', () => {
 
   it('finds apps by id or returns undefined when missing', () => {
     expect(getAppById('ta-coe')?.name).toBe('TA@CoE');
+    expect(getAppById('ebbflow')?.name).toBe('Ebbflow');
     expect(getAppById('unknown')).toBeUndefined();
   });
 
   it('filters apps case-insensitively by query and category', () => {
     expect(filterPortalApps(PORTAL_APPS, 'SNIPPETS')).toHaveLength(1);
     expect(filterPortalApps(PORTAL_APPS, 'snippets')[0]?.id).toBe('ui-snippets');
+    expect(filterPortalApps(PORTAL_APPS, 'fsrs')[0]?.id).toBe('ebbflow');
     expect(filterPortalApps(PORTAL_APPS, 'ta-coe.pacharapon.dev')[0]?.id).toBe('ta-coe');
     expect(filterPortalApps(PORTAL_APPS, '', 'Teaching')).toHaveLength(1);
     expect(filterPortalApps(PORTAL_APPS, '', 'Teaching')[0]?.id).toBe('ta-coe');
     expect(filterPortalApps(PORTAL_APPS, 'teaching')).toHaveLength(1);
-    expect(filterPortalApps(PORTAL_APPS, '', 'All')).toHaveLength(3);
+    expect(filterPortalApps(PORTAL_APPS, '', 'All')).toHaveLength(4);
   });
 });
 

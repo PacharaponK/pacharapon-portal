@@ -1,4 +1,4 @@
-export type AppIconKey = 'portfolio' | 'ta-coe' | 'ui-snippets' | (string & {});
+export type AppIconKey = 'portfolio' | 'ta-coe' | 'ui-snippets' | 'ebbflow' | (string & {});
 
 export type AppCategory = 'Personal' | 'Teaching' | 'Tools' | 'Service';
 
@@ -49,6 +49,19 @@ export const PORTAL_APPS: readonly PortalApp[] = [
     category: 'Tools',
     accentColor: '#F472B6',
     icon: 'ui-snippets',
+    pinnedToDock: true,
+    showOnDesktop: true,
+  },
+  {
+    id: 'ebbflow',
+    name: 'Ebbflow',
+    shortName: 'Ebbflow',
+    url: 'https://ebbflow.pacharapon.dev/',
+    description:
+      'Offline-first FSRS spaced repetition flashcards for long-term retention.',
+    category: 'Tools',
+    accentColor: '#1B4D7A',
+    icon: 'ebbflow',
     pinnedToDock: true,
     showOnDesktop: true,
   },

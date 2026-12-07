@@ -8,7 +8,7 @@ import { AppPreviewContent } from './AppPreviewContent';
 import { WallpaperSettingsContent } from './WallpaperSettingsContent';
 
 describe('AppIcon', () => {
-  it('renders custom squircle SVGs for the 3 initial apps and an initial fallback for unknown keys', () => {
+  it('renders custom squircle SVGs for portal apps and an initial fallback for unknown keys', () => {
     const { container: c1 } = render(
       <AppIcon icon="portfolio" name="Portfolio Website" accentColor="#38BDF8" />,
     );
@@ -23,6 +23,11 @@ describe('AppIcon', () => {
       <AppIcon icon="ui-snippets" name="UI Snippets" accentColor="#F472B6" />,
     );
     expect(c3.querySelector('svg')).toHaveAttribute('data-icon', 'ui-snippets');
+
+    const { container: c4 } = render(
+      <AppIcon icon="ebbflow" name="Ebbflow" accentColor="#1B4D7A" />,
+    );
+    expect(c4.querySelector('svg')).toHaveAttribute('data-icon', 'ebbflow');
 
     render(<AppIcon icon="notes-app" name="Dev Notes" accentColor="#34D399" />);
     expect(screen.getByText('D')).toBeInTheDocument();
